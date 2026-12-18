@@ -48,18 +48,6 @@ class Settings extends StatelessWidget {
           onPressed: Navigator.of(context).pop,
         ),
         title: const Text('Settings'),
-        actions: [
-          IconButton(
-              tooltip: 'Support xtrafrosty',
-              onPressed: () => launchUrl(
-                Uri.parse('https://www.buymeacoffee.com/tommychow'),
-                mode: settingsStore.launchUrlExternal
-                    ? LaunchMode.externalApplication
-                    : LaunchMode.inAppBrowserView,
-              ),
-              icon: const Icon(SimpleIcons.buymeacoffee),
-            ),
-        ],
       ),
       body: Stack(
         children: [
@@ -115,6 +103,27 @@ class Settings extends StatelessWidget {
                         final buildNumber = snapshot.data?.buildNumber ?? '';
                         final mutedColor = theme.colorScheme.onSurfaceVariant
                             .withValues(alpha: 0.5);
+                        WidgetSpan footerLink(String label, String url) =>
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.baseline,
+                              baseline: TextBaseline.alphabetic,
+                              child: GestureDetector(
+                                onTap: () => launchUrl(
+                                  Uri.parse(url),
+                                  mode: settingsStore.launchUrlExternal
+                                      ? LaunchMode.externalApplication
+                                      : LaunchMode.inAppBrowserView,
+                                ),
+                                child: Text(
+                                  label,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: mutedColor,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: mutedColor,
+                                  ),
+                                ),
+                              ),
+                            );
                         return Padding(
                           padding: EdgeInsets.only(
                             top: 16,
@@ -134,39 +143,31 @@ class Settings extends StatelessWidget {
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(color: mutedColor),
                                         children: [
-                                          const TextSpan(text: 'Frosty by '),
-                                          WidgetSpan(
-                                            alignment:
-                                                PlaceholderAlignment.baseline,
-                                            baseline: TextBaseline.alphabetic,
-                                            child: GestureDetector(
-                                              onTap: () => launchUrl(
-                                                Uri.parse(
-                                                  'https://tommychow.com',
-                                                ),
-                                                mode: settingsStore
-                                                        .launchUrlExternal
-                                                    ? LaunchMode
-                                                        .externalApplication
-                                                    : LaunchMode
-                                                        .inAppBrowserView,
-                                              ),
-                                              child: Text(
-                                                'Tommy Chow',
-                                                style: theme.textTheme.bodySmall
-                                                    ?.copyWith(
-                                                      color: mutedColor,
-                                                      decoration: TextDecoration
-                                                          .underline,
-                                                      decorationColor:
-                                                          mutedColor,
-                                                    ),
-                                              ),
-                                            ),
+                                          footerLink(
+                                            'Frosty',
+                                            'https://github.com/tommyxchow/frosty',
+                                          ),
+                                          const TextSpan(text: ' by '),
+                                          footerLink(
+                                            'Tommy Chow',
+                                            'https://tommychow.com',
+                                          ),
+                                          const TextSpan(text: ', Forked by '),
+                                          footerLink(
+                                            'retiredpartial335',
+                                            'https://github.com/retiredpartial335/',
                                           ),
                                           const TextSpan(
-                                            text:
-                                                ', Forked by retiredpartial335\nAdblock pulled from XtraPlus by razeNFR',
+                                            text: '\nAdblock pulled from ',
+                                          ),
+                                          footerLink(
+                                            'XtraPlus',
+                                            'https://github.com/razeNFR/XtraPlus',
+                                          ),
+                                          const TextSpan(text: ' by '),
+                                          footerLink(
+                                            'razeNFR',
+                                            'https://github.com/razeNFR/XtraPlus',
                                           ),
                                         ],
                                       ),

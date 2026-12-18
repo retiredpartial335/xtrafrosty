@@ -330,7 +330,7 @@ abstract class AuthBase with Store {
     return false;
   }
 
-  String get deviceLoginScopeQuery => twitchDeviceLoginScopes;
+  String get deviceLoginScopeQuery => twitch_scopes.twitchUserScopeQuery;
 
   String get deviceLoginClientId => clientId;
 
