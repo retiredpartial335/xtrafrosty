@@ -11,14 +11,10 @@ class SettingsStore extends _SettingsStoreBase with _$SettingsStore {
 
   factory SettingsStore.fromJson(Map<String, dynamic> json) {
     final store = _$SettingsStoreFromJson(json);
-    store.adBlockVodMode = json['adBlockVodMode'] as bool? ?? false;
     store._migrateNativePlayerDefault();
     return store;
   }
-  Map<String, dynamic> toJson() => {
-    ..._$SettingsStoreToJson(this),
-    'adBlockVodMode': adBlockVodMode,
-  };
+  Map<String, dynamic> toJson() => _$SettingsStoreToJson(this);
 }
 
 abstract class _SettingsStoreBase with Store {
@@ -110,13 +106,9 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var adBlockEnabled = defaultAdBlockEnabled;
 
-  final Observable<bool> _adBlockVodMode = Observable(
-    defaultAdBlockVodMode,
-  );
-
-  bool get adBlockVodMode => _adBlockVodMode.value;
-
-  set adBlockVodMode(bool value) => _adBlockVodMode.value = value;
+  @JsonKey(defaultValue: defaultAdBlockVodMode)
+  @observable
+  var adBlockVodMode = defaultAdBlockVodMode;
 
   @JsonKey(defaultValue: defaultAdBlockSwapPlus)
   @observable
