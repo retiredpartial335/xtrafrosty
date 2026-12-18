@@ -5,31 +5,31 @@ A rebranded, unofficial Twitch client for Android. Browse freely, sign in when y
 ![xtrafrosty app showcase](./assets/xtrafrosty-showcase.png)
 
 <p>
-  <a href="https://github.com/retiredpartial335/frosty/actions/workflows/ci.yml">
+  <a href="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml">
     <img
       alt="Badge showing the CI status."
-      src="https://github.com/retiredpartial335/frosty/actions/workflows/ci.yml/badge.svg"
+      src="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml/badge.svg"
     />
   </a>
-  <a href="https://github.com/retiredpartial335/frosty/issues">
+  <a href="https://github.com/retiredpartial335/xtrafrosty/issues">
     <img
       alt="Badge showing the number of open issues."
       src="https://img.shields.io/github/issues/tommyxchow/frosty"
     />
   </a>
-  <a href="https://github.com/retiredpartial335/frosty/commits">
+  <a href="https://github.com/retiredpartial335/xtrafrosty/commits">
     <img
       alt="Badge showing the date of the last commit."
       src="https://img.shields.io/github/last-commit/tommyxchow/frosty"
     />
   </a>
-  <a href="https://github.com/retiredpartial335/frosty/blob/main/LICENSE">
+  <a href="https://github.com/retiredpartial335/xtrafrosty/blob/main/LICENSE">
     <img
       alt="Badge showing the current license of the repo."
       src="https://img.shields.io/github/license/tommyxchow/frosty"
     />
   </a>
-  <a href="https://github.com/retiredpartial335/frosty/releases/latest">
+  <a href="https://github.com/retiredpartial335/xtrafrosty/releases/latest">
     <img
       alt="Badge showing the version of the latest release."
       src="https://img.shields.io/github/v/release/tommyxchow/frosty"
@@ -39,7 +39,7 @@ A rebranded, unofficial Twitch client for Android. Browse freely, sign in when y
 
 ## Download
 
-The latest development APK is uploaded as the `xtrafrosty-apk` artifact from [GitHub Actions](https://github.com/retiredpartial335/frosty/actions/workflows/build-apk.yml).
+The latest development APK is uploaded as the `xtrafrosty-apk` artifact from [GitHub Actions](https://github.com/retiredpartial335/xtrafrosty/actions/workflows/build-apk.yml).
 
 Development builds are debug-signed when no upload keystore is configured. Do not install them over an APK signed with a different key.
 
@@ -71,7 +71,7 @@ The official Twitch mobile app doesn't support emotes from [7TV](https://chrome.
 2. Clone this repo:
 
    ```bash
-   git clone https://github.com/retiredpartial335/frosty.git
+   git clone https://github.com/retiredpartial335/xtrafrosty.git
    ```
 
 3. Go to the [Twitch dev console](https://dev.twitch.tv/login) and register a new application to retrieve a **Client ID** and **Client Secret**.
