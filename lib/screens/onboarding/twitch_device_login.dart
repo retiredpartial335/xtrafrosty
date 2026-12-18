@@ -1,8 +1,9 @@
-import 'dart:async';
+import 'dart:async' show unawaited;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
 import 'package:xtrafrosty/apis/twitch_api.dart';
 import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
 import 'package:xtrafrosty/widgets/frosty_app_bar.dart';
@@ -69,7 +70,11 @@ class _TwitchDeviceLoginState extends State<TwitchDeviceLogin> {
           deviceCode: code.deviceCode,
           deviceClientId: context.read<AuthStore>().deviceLoginClientId,
         );
-        if (token == null) continue;
+        if (!mounted || pollGeneration != _pollGeneration) return;
+        if (token == null) {
+          if (_error != null) setState(() => _error = null);
+          continue;
+        }
 
         final authStore = context.read<AuthStore>();
         await authStore.login(
@@ -87,6 +92,18 @@ class _TwitchDeviceLoginState extends State<TwitchDeviceLogin> {
         return;
       } on TwitchDeviceCodeSlowDownException {
         interval += 5;
+      } on ApiException catch (error) {
+        if (error is NetworkException || error is TimeoutException) {
+          if (!mounted || pollGeneration != _pollGeneration) return;
+          setState(() => _error = 'Network problem. Retrying...');
+          if (interval < 30) {
+            interval = interval < 15 ? interval * 2 : 30;
+          }
+          continue;
+        }
+        if (!mounted || pollGeneration != _pollGeneration) return;
+        setState(() => _error = 'Twitch login failed: $error');
+        return;
       } catch (error) {
         if (!mounted || pollGeneration != _pollGeneration) return;
         setState(() => _error = 'Twitch login failed: $error');
@@ -129,70 +146,80 @@ class _TwitchDeviceLoginState extends State<TwitchDeviceLogin> {
     final deviceCode = _deviceCode;
     return Scaffold(
       appBar: const FrostyAppBar(title: Text('Connect with Twitch')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(Icons.devices_rounded, size: 44),
-                const SizedBox(height: 16),
-                Text(
-                  deviceCode == null
-                      ? 'Sign in without entering an app ID or token.'
-                      : 'Enter this code on Twitch to authorize xtrafrosty.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(Icons.devices_rounded, size: 44),
+                      const SizedBox(height: 16),
+                      Text(
+                        deviceCode == null
+                            ? 'Sign in without entering an app ID or token.'
+                            : 'Enter this code on Twitch to authorize xtrafrosty.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      if (deviceCode != null) ...[
+                        const SizedBox(height: 20),
+                        SelectableText(
+                          deviceCode.userCode,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 2,
+                              ),
+                        ),
+                        const SizedBox(height: 8),
+                        SelectableText(
+                          deviceCode.verificationUri,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 14),
+                        OutlinedButton(
+                          onPressed: _openActivationPage,
+                          child: const Text('Open Twitch activation page'),
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        onPressed: _isRequesting ? null : _startLogin,
+                        child: Text(
+                          _isRequesting
+                              ? 'Contacting Twitch...'
+                              : deviceCode == null
+                              ? 'Get login code'
+                              : 'Get a new code',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'The code expires automatically. xtrafrosty stores the resulting account token securely on this device.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
-                if (deviceCode != null) ...[
-                  const SizedBox(height: 20),
-                  SelectableText(
-                    deviceCode.userCode,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SelectableText(
-                    deviceCode.verificationUri,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 14),
-                  OutlinedButton(
-                    onPressed: _openActivationPage,
-                    child: const Text('Open Twitch activation page'),
-                  ),
-                ],
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                ],
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _isRequesting ? null : _startLogin,
-                  child: Text(
-                    _isRequesting
-                        ? 'Contacting Twitch...'
-                        : deviceCode == null
-                        ? 'Get login code'
-                        : 'Get a new code',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'The code expires automatically. xtrafrosty stores the resulting account token securely on this device.',
-                  textAlign: TextAlign.center,
-                ),
-              ],
+              ),
             ),
           ),
         ),

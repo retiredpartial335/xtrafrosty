@@ -22,6 +22,13 @@ void main() {
       () => authStore.deviceLoginScopeQuery,
     ).thenReturn('user:read:follows');
     when(() => authStore.deviceLoginClientId).thenReturn('test-client-id');
+    var isLoggedIn = false;
+    when(() => authStore.isLoggedIn).thenAnswer((_) => isLoggedIn);
+    when(
+      () => authStore.login(token: 'test-access-token', refreshToken: null),
+    ).thenAnswer((_) async {
+      isLoggedIn = true;
+    });
     when(
       () => twitchApi.createDeviceCode(
         scopes: 'user:read:follows',
@@ -48,13 +55,18 @@ void main() {
       if (pollAttempts == 1) {
         throw const NetworkException('Network unavailable');
       }
-      return null;
+      if (pollAttempts == 2) return null;
+      return const TwitchOAuthToken(accessToken: 'test-access-token');
     });
 
     await tester.pumpWidget(
       Provider<AuthStore>.value(
         value: authStore,
-        child: const MaterialApp(home: TwitchDeviceLogin()),
+        child: const MaterialApp(
+          home: TwitchDeviceLogin(
+            routeAfter: Scaffold(body: Text('Login complete')),
+          ),
+        ),
       ),
     );
     await tester.tap(find.text('Get login code'));
@@ -65,9 +77,15 @@ void main() {
     expect(pollAttempts, 1);
     expect(find.textContaining('Network problem'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(pollAttempts, 2);
-    expect(find.textContaining('Twitch login failed:'), findsNothing);
+    expect(find.textContaining('Network problem'), findsNothing);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(pollAttempts, 3);
+    expect(isLoggedIn, isTrue);
+    expect(find.text('Login complete'), findsOneWidget);
   });
 }

@@ -6,7 +6,7 @@ on:
   # Only run if a semver tag was pushed.
   push:
     tags:
-      - v*.*.*
+      - xtrafrosty-v*.*.*
 # Setup environment variables for use in all jobs.
 env:
   # Gemfile path used for caching dependencies.

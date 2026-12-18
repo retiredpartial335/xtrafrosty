@@ -59,19 +59,6 @@ class Settings extends StatelessWidget {
               ),
               icon: const Icon(SimpleIcons.buymeacoffee),
             ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: IconButton(
-              tooltip: 'View source on GitHub',
-              onPressed: () => launchUrl(
-                Uri.parse('https://github.com/tommyxchow/frosty'),
-                mode: settingsStore.launchUrlExternal
-                    ? LaunchMode.externalApplication
-                    : LaunchMode.inAppBrowserView,
-              ),
-              icon: const Icon(SimpleIcons.github),
-            ),
-          ),
         ],
       ),
       body: Stack(
@@ -132,68 +119,91 @@ class Settings extends StatelessWidget {
                           padding: EdgeInsets.only(
                             top: 16,
                             bottom: MediaQuery.of(context).padding.bottom,
+                            left: 8,
+                            right: 8,
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text.rich(
-                                TextSpan(
-                                  style:
-                                      theme.textTheme.bodySmall?.copyWith(
-                                    color: mutedColor,
-                                  ),
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const TextSpan(text: 'Made by '),
-                                    WidgetSpan(
-                                      alignment:
-                                          PlaceholderAlignment.baseline,
-                                      baseline: TextBaseline.alphabetic,
-                                      child: GestureDetector(
+                                    Text.rich(
+                                      TextSpan(
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(color: mutedColor),
+                                        children: [
+                                          const TextSpan(text: 'Frosty by '),
+                                          WidgetSpan(
+                                            alignment:
+                                                PlaceholderAlignment.baseline,
+                                            baseline: TextBaseline.alphabetic,
+                                            child: GestureDetector(
+                                              onTap: () => launchUrl(
+                                                Uri.parse(
+                                                  'https://tommychow.com',
+                                                ),
+                                                mode: settingsStore
+                                                        .launchUrlExternal
+                                                    ? LaunchMode
+                                                        .externalApplication
+                                                    : LaunchMode
+                                                        .inAppBrowserView,
+                                              ),
+                                              child: Text(
+                                                'Tommy Chow',
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: mutedColor,
+                                                      decoration: TextDecoration
+                                                          .underline,
+                                                      decorationColor:
+                                                          mutedColor,
+                                                    ),
+                                              ),
+                                            ),
+                                          ),
+                                          const TextSpan(
+                                            text:
+                                                ', Forked by retiredpartial335\nAdblock pulled from XtraPlus by razeNFR',
+                                          ),
+                                        ],
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    if (snapshot.hasData)
+                                      GestureDetector(
                                         onTap: () => launchUrl(
                                           Uri.parse(
-                                            'https://tommychow.com',
+                                            'https://github.com/retiredpartial335/xtrafrosty/releases/latest',
                                           ),
-                                          mode: settingsStore
-                                                  .launchUrlExternal
-                                              ? LaunchMode
-                                                  .externalApplication
-                                              : LaunchMode
-                                                  .inAppBrowserView,
+                                          mode: settingsStore.launchUrlExternal
+                                              ? LaunchMode.externalApplication
+                                              : LaunchMode.inAppBrowserView,
                                         ),
                                         child: Text(
-                                          'Tommy Chow',
+                                          'v$version ($buildNumber)',
                                           style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                            color: mutedColor,
-                                            decoration:
-                                                TextDecoration.underline,
-                                            decorationColor: mutedColor,
-                                          ),
+                                              ?.copyWith(color: mutedColor),
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              if (snapshot.hasData)
-                                GestureDetector(
-                                  onTap: () => launchUrl(
-                                    Uri.parse(
-                                      'https://github.com/tommyxchow/frosty/releases/tag/v$version',
-                                    ),
-                                    mode: settingsStore.launchUrlExternal
-                                        ? LaunchMode.externalApplication
-                                        : LaunchMode.inAppBrowserView,
+                              IconButton(
+                                tooltip: 'View xtrafrosty on GitHub',
+                                onPressed: () => launchUrl(
+                                  Uri.parse(
+                                    'https://github.com/retiredpartial335/xtrafrosty',
                                   ),
-                                  child: Text(
-                                    'v$version ($buildNumber)',
-                                    style:
-                                        theme.textTheme.bodySmall?.copyWith(
-                                      color: mutedColor,
-                                    ),
-                                  ),
+                                  mode: settingsStore.launchUrlExternal
+                                      ? LaunchMode.externalApplication
+                                      : LaunchMode.inAppBrowserView,
                                 ),
+                                icon: const Icon(SimpleIcons.github),
+                              ),
                             ],
                           ),
                         );

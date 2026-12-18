@@ -16,7 +16,18 @@ Click any pending Apple agreement first (`developer.apple.com/account`, then App
 
 ## Version
 
-Release commit on `main` is only `pubspec.yaml` (`x.y.z+build`, bump both) and `assets/release-notes.md`. Message: `release vX.Y.Z`.
+The inherited Frosty `v*` tags already exist in this repository. Start the
+xtrafrosty release line at `1.0.0`, using `x.y.z+build` in `pubspec.yaml`.
+Keep the Android build number monotonic: the first xtrafrosty release is
+`1.0.0+71` (the inherited app used build `70`), and increment it for each
+release so users can install updates over existing xtrafrosty builds.
+
+Use `xtrafrosty-vX.Y.Z` for release tags and `## xtrafrosty vX.Y.Z` headings
+in `assets/release-notes.md`. Bump the minor version for features, patch for
+fixes, and major for breaking changes.
+
+The release commit on `main` is only `pubspec.yaml` and
+`assets/release-notes.md`. Message: `release xtrafrosty vX.Y.Z`.
 
 Features since last tag → minor. Fixes only → patch. Build number +1.
 
@@ -38,10 +49,10 @@ Example shape (from v5.1.0): `Added a new experimental native video player optio
 ## Tag
 
 ```bash
-git commit -m "release vX.Y.Z"
+git commit -m "release xtrafrosty vX.Y.Z"
 git push origin main
-git tag vX.Y.Z                 # lightweight, on that commit
-git push origin vX.Y.Z         # v*.*.* triggers both workflows
+git tag xtrafrosty-vX.Y.Z      # lightweight, on that commit
+git push origin xtrafrosty-vX.Y.Z
 ```
 
 Do not `gh release create`. **Draft GitHub release** attaches `xtrafrosty-vX.Y.Z.apk` and fills the body from this version's section in `assets/release-notes.md`. **Build and release xtrafrosty** uploads the Play AAB and submits iOS for review (`automatic_release: true`).

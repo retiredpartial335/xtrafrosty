@@ -63,4 +63,4 @@ January 9, 2026
 - Fixed landscape bottom padding in chat bottom bar.
 - [iOS] Fixed user agent breaking login.
 
-#### See all release notes at [https://github.com/tommyxchow/frosty/releases](https://github.com/tommyxchow/frosty/releases)
+#### See all release notes at [https://github.com/retiredpartial335/xtrafrosty/releases](https://github.com/retiredpartial335/xtrafrosty/releases)

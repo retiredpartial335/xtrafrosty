@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     tags:
-      - v*.*.*
+      - xtrafrosty-v*.*.*
 jobs:
   android:
     name: Draft release and attach APK
@@ -51,23 +51,25 @@ jobs:
       - name: Build for Android
         run: |
           flutter build apk --dart-define CLIENT_ID=$CLIENT_ID --dart-define SECRET=$SECRET
-          mv build/app/outputs/flutter-apk/app-release.apk xtrafrosty-${{ github.ref_name }}.apk
+          VERSION="${GITHUB_REF_NAME#xtrafrosty-v}"
+          mv build/app/outputs/flutter-apk/app-release.apk "xtrafrosty-v${VERSION}.apk"
 
       # Extract release notes from assets/release-notes.md for the current version.
       - name: Extract release notes
         id: release_notes
         run: |
-          VERSION="${{ github.ref_name }}"
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#xtrafrosty-v}"
           RELEASE_NOTES_FILE="assets/release-notes.md"
 
           # Extract the section for this version using awk
-          # Starts at "## vX.X.X", skips date line, stops at next "---" or "## v" header
+          # Starts at "## xtrafrosty vX.X.X", skips the date, then stops at the next section.
           NOTES=$(awk -v version="$VERSION" '
             BEGIN { found=0; output="" }
-            $0 ~ "^## " version "$" { found=1; next }
+            $0 ~ "^## xtrafrosty v" version "$" { found=1; next }
             found && /^[A-Z][a-z]+ [0-9]+, [0-9]+$/ { next }
             found && /^---$/ { exit }
-            found && /^## v[0-9]+\.[0-9]+\.[0-9]+$/ { exit }
+            found && /^## / { exit }
             found { output = output $0 "\n" }
             END { print output }
           ' "$RELEASE_NOTES_FILE")
@@ -78,16 +80,17 @@ jobs:
           # Trim leading/trailing whitespace
           NOTES=$(echo "$NOTES" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
 
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
           if [ -n "$NOTES" ]; then
             # Get the previous tag for the Full Changelog link
-            PREV_TAG=$(git describe --tags --abbrev=0 "$VERSION^" 2>/dev/null || echo "")
+            PREV_TAG=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || echo "")
 
             echo "found=true" >> $GITHUB_OUTPUT
             echo "body<<EOF" >> $GITHUB_OUTPUT
             echo "$NOTES" >> $GITHUB_OUTPUT
             if [ -n "$PREV_TAG" ]; then
-              echo "" >> $GITHUB_OUTPUT
-              echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${PREV_TAG}...${VERSION}" >> $GITHUB_OUTPUT
+              echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/${PREV_TAG}...${TAG}" >> $GITHUB_OUTPUT
             fi
             echo "EOF" >> $GITHUB_OUTPUT
           else
@@ -102,4 +105,4 @@ jobs:
           draft: true
           generate_release_notes: ${{ steps.release_notes.outputs.found != 'true' }}
           body: ${{ steps.release_notes.outputs.found == 'true' && steps.release_notes.outputs.body || '' }}
-          files: xtrafrosty-${{ github.ref_name }}.apk
+          files: xtrafrosty-v${{ steps.release_notes.outputs.version }}.apk
