@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xtrafrosty/apis/base_api_client.dart';
 import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/constants.dart';
 import 'package:xtrafrosty/models/emotes.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
@@ -284,6 +285,12 @@ void main() {
             };
           });
         },
+        data: Uri(
+          queryParameters: {
+            'client_id': clientId,
+            'scopes': 'user:read:follows',
+          },
+        ).query,
       );
 
       final code = await api.createDeviceCode(scopes: 'user:read:follows');
@@ -303,6 +310,14 @@ void main() {
           'refresh_token': 'refresh-token',
           'expires_in': 14400,
         }),
+        data: Uri(
+          queryParameters: {
+            'client_id': clientId,
+            'device_code': 'device-code',
+            'grant_type':
+                'urn:ietf:params:oauth:grant-type:device_code',
+          },
+        ).query,
       );
 
       final token = await api.pollDeviceCode(deviceCode: 'device-code');
@@ -330,6 +345,13 @@ void main() {
             };
           });
         },
+        data: Uri(
+          queryParameters: {
+            'client_id': 'paired-id',
+            'grant_type': 'refresh_token',
+            'refresh_token': 'old-refresh-token',
+          },
+        ).query,
       );
 
       final token = await api.refreshUserToken(
@@ -348,6 +370,14 @@ void main() {
           'error': 'authorization_pending',
           'message': 'authorization_pending',
         }),
+        data: Uri(
+          queryParameters: {
+            'client_id': clientId,
+            'device_code': 'device-code',
+            'grant_type':
+                'urn:ietf:params:oauth:grant-type:device_code',
+          },
+        ).query,
       );
 
       expect(

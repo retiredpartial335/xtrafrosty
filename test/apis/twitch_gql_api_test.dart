@@ -41,7 +41,7 @@ void main() {
           );
           return {'data': {'__typename': 'Query'}};
         });
-      });
+      }, data: body);
 
       final response = await api.executeQuery(body: body);
 
@@ -57,7 +57,7 @@ void main() {
           );
           return {'data': {'__typename': 'Query'}};
         });
-      });
+      }, data: body);
 
       await api.executeQuery(body: body, authToken: 'web-session-token');
     });
@@ -71,15 +71,22 @@ void main() {
           );
           return {'data': {'__typename': 'Query'}};
         });
-      });
+      }, data: body);
 
       await api.executeQuery(body: body, authToken: '');
     });
   });
 
   test('reads public live stream metadata for VOD ad blocking', () async {
+    const endpoint = 'https://gql.twitch.tv/gql';
+    final requestBody = {
+      'operationName': 'LiveStreamMetadata',
+      'query':
+          'query LiveStreamMetadata(\$login: String!) { user(login: \$login) { stream { id createdAt } } }',
+      'variables': {'login': 'example'},
+    };
     adapter.onPost(
-      'https://gql.twitch.tv/gql',
+      endpoint,
       (server) {
         server.replyCallback(200, (requestOptions) {
           expect(requestOptions.headers['Client-ID'], twitchGqlClientId);
@@ -99,6 +106,7 @@ void main() {
           };
         });
       },
+      data: requestBody,
     );
 
     final metadata = await api.getLiveStreamMetadata(login: 'example');

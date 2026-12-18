@@ -33,11 +33,11 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
     final colors = theme.colorScheme;
     final enabled = settings.adBlockEnabled;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
+    return Material(
+      color: colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: .55)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 17, 16, 10),

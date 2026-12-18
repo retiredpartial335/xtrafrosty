@@ -27,7 +27,8 @@ void main() {
     );
 
     final requestOptions = RequestOptions(
-      path: 'https://api.twitch.tv/helix/users',
+      baseUrl: 'https://api.twitch.tv',
+      path: '/helix/users',
     );
     UnauthorizedInterceptor(authStore).onError(
       DioException(
@@ -63,7 +64,8 @@ void main() {
     );
 
     final requestOptions = RequestOptions(
-      path: 'https://api.twitch.tv/helix/streams',
+      baseUrl: 'https://api.twitch.tv',
+      path: '/helix/streams',
     );
     UnauthorizedInterceptor(authStore).onError(
       DioException(
