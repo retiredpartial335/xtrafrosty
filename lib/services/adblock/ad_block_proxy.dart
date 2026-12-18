@@ -496,13 +496,13 @@ class AdBlockProxy {
   }) async {
     final req = await _client.getUrl(Uri.parse(url)).timeout(_timeout);
     if (cancelToken?.isCancelled == true) {
-      await req.abort();
+      req.abort();
       return const _Fetched(HttpStatus.requestTimeout, '');
     }
     if (cancelToken != null) {
       unawaited(
-        cancelToken.whenCancel.then<void>((_) async {
-          await req.abort();
+        cancelToken.whenCancel.then<void>((_) {
+          req.abort();
         }),
       );
     }
