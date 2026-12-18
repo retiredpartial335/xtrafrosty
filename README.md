@@ -2,7 +2,7 @@
 
 A rebranded, unofficial Twitch client for Android. Browse freely, sign in when you want, and keep the chat and stream experience comfortable.
 
-![xtrafrosty app showcase](./assets/xtrafrosty-showcase.png)
+![xtrafrosty app showcase](./assets/xtrafrosty-showcase.gif)
 
 <p>
   <a href="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml">
