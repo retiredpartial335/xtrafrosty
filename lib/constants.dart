@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 /// Twitch API client ID.
 const clientId = String.fromEnvironment(
   'CLIENT_ID',
-  defaultValue: 'ilfexgv3nnljz3isbm257gzwrzr7bi',
+  defaultValue: '7ih58sg2p5by886dcx5w5ughz85lzo',
+);
+
+/// Override when the Twitch app has a different registered OAuth callback.
+const twitchOAuthRedirectUri = String.fromEnvironment(
+  'TWITCH_REDIRECT_URI',
+  defaultValue: 'https://localhost/',
 );
 
 /// Twitch GQL client ID (web player, used for playback access tokens).
 const twitchGqlClientId = 'kimne78kx3ncx6brgo4mv6wki5h1ko';
 
-/// Twitch Android client ID used by XtraPlus's public device-code login flow.
-const twitchDeviceLoginClientId = 'kd1unb4b3q4t58fwlpcbzcbnm76a8fp';
 const twitchDeviceLoginScopes =
     'channel_read chat:read user_blocks_edit user_blocks_read '
     'user_follows_edit user_read';

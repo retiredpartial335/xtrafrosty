@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/xtrafrosty-showcase.gif" alt="xtrafrosty Android app showcase" width="100%" />
+  <img src="./assets/xtrafrosty-showcase.gif" alt="xtrafrosty app showcase" width="100%" />
 </p>
 
 ## Download
@@ -49,9 +49,9 @@ The official Twitch mobile app doesn't support emotes from [7TV](https://chrome.
    git clone https://github.com/retiredpartial335/xtrafrosty.git
    ```
 
-3. Go to the [Twitch dev console](https://dev.twitch.tv/login) and register a new application to retrieve a **Client ID** and **Client Secret**.
+3. Go to the [Twitch dev console](https://dev.twitch.tv/login) and register a public application. Add `https://localhost/` as its OAuth redirect URL. The current mobile login flow needs the **Client ID**, not a client secret.
 
-4. Copy `.env.example` to `.env` and fill in your credentials:
+4. Copy `.env.example` to `.env` and set `CLIENT_ID` and `TWITCH_REDIRECT_URI` to match the application you registered. Leave `SECRET` blank for normal app login:
 
    ```bash
    cp .env.example .env
@@ -61,7 +61,7 @@ The official Twitch mobile app doesn't support emotes from [7TV](https://chrome.
 
 6. Choose an emulator or device and run the app! The included VS Code launch configurations will automatically read your `.env` file.
 
-7. (Optional) Run `dart run scripts/get_twitch_token.dart` to quickly get a user auth token. Long-press the **Anonymous** account tile in the app to log in.
+7. (Optional) Run `dart run scripts/get_twitch_token.dart` to generate a user auth token for emulator testing. Tap the **Anonymous** account tile in the app to open the device-code login flow.
 
 > [!IMPORTANT]
 > xtrafrosty uses [MobX](https://mobx.netlify.app/) for state management. Please refer to the documentation about code generation, otherwise your changes within MobX stores may not be applied.

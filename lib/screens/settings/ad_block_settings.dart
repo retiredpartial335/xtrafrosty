@@ -90,6 +90,7 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
               ],
             ),
             const SizedBox(height: 14),
+            const _GroupLabel('Recovery modes'),
             Wrap(
               spacing: 7,
               runSpacing: 7,
@@ -112,6 +113,7 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
             Divider(color: colors.outlineVariant.withValues(alpha: .6), height: 1),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
+              minVerticalPadding: 8,
               title: const Text('Enable ad blocking'),
               subtitle: const Text(
                 'Route native-player HLS playlists through the local ad filter.',
@@ -120,6 +122,8 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
               onChanged: (value) => _update(() => settings.adBlockEnabled = value),
             ),
             Divider(color: colors.outlineVariant.withValues(alpha: .45), height: 1),
+            const SizedBox(height: 8),
+            const _GroupLabel('Recovery options'),
             _OptionTile(
               icon: Icons.high_quality_rounded,
               title: 'Swap+ quality matching',
@@ -158,6 +162,8 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
                   _update(() => settings.adBlockStripOnFailure = value),
             ),
             Divider(color: colors.outlineVariant.withValues(alpha: .45), height: 1),
+            const SizedBox(height: 8),
+            const _GroupLabel('Playback mode'),
             _OptionTile(
               icon: Icons.live_tv_rounded,
               title: 'Live VOD mode',
@@ -202,6 +208,28 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
   }
 }
 
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+          letterSpacing: .7,
+        ),
+      ),
+    );
+  }
+}
+
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
     required this.icon,
@@ -224,6 +252,7 @@ class _OptionTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return SwitchListTile.adaptive(
       contentPadding: EdgeInsets.zero,
+      minVerticalPadding: 8,
       secondary: Icon(
         icon,
         color: enabled ? colors.primary : colors.onSurfaceVariant,
@@ -246,25 +275,30 @@ class _ModeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: active ? colors.secondaryContainer : colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(30),
+        border: Border.all(
+          color: active
+              ? colors.secondary.withValues(alpha: .32)
+              : colors.outlineVariant,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             active ? Icons.check_rounded : Icons.remove_rounded,
-            size: 13,
+            size: 15,
             color: active ? colors.onSecondaryContainer : colors.onSurfaceVariant,
           ),
           const SizedBox(width: 5),
           Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            '$label · ${active ? 'ON' : 'OFF'}',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: active ? colors.onSecondaryContainer : colors.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

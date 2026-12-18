@@ -7,8 +7,8 @@ unverified. “Done” does not guarantee Twitch's internal endpoints remain liv
 
 | Area | Status | Basis |
 | --- | --- | --- |
-| WebView OAuth | Done | `AuthStore`; see [`AUTH.md`](AUTH.md). |
-| Device-code login | In progress | Implemented; CI and device verification pending. |
+| WebView OAuth | In progress | Uses configurable `TWITCH_REDIRECT_URI`; exact console registration needs device verification. |
+| Device-code login | In progress | App `CLIENT_ID` accepted; end-to-end device verification pending. |
 | Guest browsing | Partial | Playback GQL is anonymous; Helix still uses an app token. |
 | Live HLS ad recovery | Partial | Proxy exists; Twitch interfaces are unstable. |
 | VOD ad resolver | In progress | Implemented in `lib/services/adblock/ad_block_vod.dart`; not device-verified. |

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:xtrafrosty/main.dart';
-import 'package:xtrafrosty/screens/onboarding/login_webview.dart';
+import 'package:xtrafrosty/screens/onboarding/twitch_device_login.dart';
 import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
 import 'package:xtrafrosty/utils/twitch_oauth_scopes.dart';
 import 'package:xtrafrosty/widgets/frosty_dialog.dart';
@@ -29,6 +29,11 @@ class UnauthorizedInterceptor extends Interceptor {
       // Background moderated-channels fetches must never nag — especially for
       // core-only tokens after an app upgrade.
       if (isTwitchModeratedChannelsPath(path)) {
+        handler.reject(err);
+        return;
+      }
+
+      if (!_authStore.isLoggedIn) {
         handler.reject(err);
         return;
       }
@@ -69,7 +74,7 @@ class UnauthorizedInterceptor extends Interceptor {
             MaterialPageRoute(
               builder: (context) => Provider<AuthStore>.value(
                 value: _authStore,
-                child: const LoginWebView(),
+                child: const TwitchDeviceLogin(),
               ),
             ),
           );

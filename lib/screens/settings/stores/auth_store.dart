@@ -104,8 +104,19 @@ abstract class AuthBase with Store {
     Widget? routeAfter,
     bool upgradeModeratorScopes = false,
   }) {
-    // Check if the URL is the redirect URI.
-    if (request.url.startsWith('https://twitch.tv/login')) {
+    final requestUri = Uri.tryParse(request.url);
+    final redirectUri = Uri.parse(twitchOAuthRedirectUri);
+    if (request.isMainFrame &&
+        requestUri?.queryParameters['error'] == 'redirect_mismatch') {
+      _showRedirectMismatchDialog();
+      return NavigationDecision.prevent;
+    }
+
+    if (requestUri != null &&
+        requestUri.scheme == redirectUri.scheme &&
+        requestUri.host == redirectUri.host &&
+        requestUri.port == redirectUri.port &&
+        requestUri.path == redirectUri.path) {
       // Extract the token from the query parameters.
       final uri = Uri.parse(request.url.replaceFirst('#', '?'));
       final token = uri.queryParameters['access_token'];
@@ -117,11 +128,21 @@ abstract class AuthBase with Store {
           unawaited(login(token: token));
         }
       }
+
+      unawaited(_extractGqlToken());
+      if (upgradeModeratorScopes) return NavigationDecision.prevent;
+
+      if (routeAfter != null) {
+        navigatorKey.currentState?.pop();
+        navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (context) => routeAfter),
+        );
+      } else {
+        navigatorKey.currentState?.pop();
+      }
+      return NavigationDecision.prevent;
     }
 
-    // Check if the URL has been redirected to "https://www.twitch.tv/?no-reload=true".
-    // When redirected to the redirect_uri, there will be another redirect to "https://www.twitch.tv/?no-reload=true".
-    // Checking for this will ensure that the user has automatically logged in to Twitch on the WebView itself.
     if (request.url == 'https://www.twitch.tv/?no-reload=true') {
       _extractGqlToken();
 
@@ -144,6 +165,27 @@ abstract class AuthBase with Store {
 
     // Always allow navigation to the next URL.
     return NavigationDecision.navigate;
+  }
+
+  void _showRedirectMismatchDialog() {
+    final context = navigatorKey.currentContext;
+    if (context == null) return;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => FrostyDialog(
+        title: 'Twitch login configuration error',
+        message:
+            'The Twitch app used by this build rejected its OAuth redirect. '
+            'Register $twitchOAuthRedirectUri for its Client ID in the Twitch '
+            'Developer Console, or use device-code login for account sign-in.',
+        actions: [
+          TextButton(
+            onPressed: Navigator.of(dialogContext).pop,
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   WebViewController createAuthWebViewController({
@@ -217,7 +259,7 @@ abstract class AuthBase with Store {
           path: '/oauth2/authorize',
           queryParameters: {
             'client_id': clientId,
-            'redirect_uri': 'https://twitch.tv/login',
+            'redirect_uri': twitchOAuthRedirectUri,
             'response_type': 'token',
             'scope': scopeQuery,
             'force_verify': 'true',
@@ -290,7 +332,7 @@ abstract class AuthBase with Store {
 
   String get deviceLoginScopeQuery => twitchDeviceLoginScopes;
 
-  String get deviceLoginClientId => twitchDeviceLoginClientId;
+  String get deviceLoginClientId => clientId;
 
   Future<void> _extractGqlToken() async {
     try {

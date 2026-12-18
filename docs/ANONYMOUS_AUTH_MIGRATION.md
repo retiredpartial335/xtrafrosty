@@ -6,9 +6,13 @@
 - `TwitchApi.getDefaultToken()` posts `client_id`, `client_secret`, and `grant_type=client_credentials` to Twitch OAuth.
 - `AuthBase.init()` loads a persisted default token when there is no user token, validates it, and fetches another app token when needed.
 - `AuthBase.headersTwitch` sends the current token as `Bearer` plus the app Client-ID on Helix requests.
-- `AuthBase.createAuthWebViewController()` uses the same app Client-ID for user login.
-- `TwitchAuthInterceptor` adds those headers to every Helix and OAuth request.
-- `UnauthorizedInterceptor` can show a login prompt after a Helix 401, even when the failed request was part of anonymous browsing.
+- `AuthBase.createAuthWebViewController()` uses the app Client-ID and requests
+  `TWITCH_REDIRECT_URI` (default `https://localhost/`); the exact callback
+  still needs registration in the Twitch Developer Console.
+- `TwitchAuthInterceptor` adds those headers to Helix requests; OAuth requests
+  set their required headers separately.
+- `UnauthorizedInterceptor` suppresses login modals for logged-out 401s and
+  offers device-code login for authenticated-session failures.
 - `TwitchGqlApi` is a separate playback client. It uses a web-client ID and can request a playback token without the user's OAuth cookie; a logged-in cookie is optional for account-specific playback behavior. This does not make Helix anonymous.
 - Chat already uses a `justinfan` nickname when `AuthStore.isLoggedIn` is false.
 
@@ -39,5 +43,5 @@ Therefore, a truly logged-out experience cannot continue to call all the existin
 ## Scope notes
 
 - This checkout already contains `lib/services/adblock/` with playlist parsing, proxy, and configuration files. Preserve and audit that implementation before replacing it.
-- The current checkout has an Android GitHub Actions workflow. Flutter is not installed in the present editing environment, so a local Flutter compile/test cannot be claimed.
+- The repository has Android and iOS GitHub Actions release workflows.
 - XtraPlus documents anonymous browsing as supported, while noting that several capabilities (such as polls, predictions, and channel points) require login. The target should follow that distinction rather than promising all features without an account.

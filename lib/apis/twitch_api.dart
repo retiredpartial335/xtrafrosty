@@ -188,7 +188,7 @@ class TwitchApi extends BaseApiClient {
   /// Starts Twitch's OAuth device authorization flow without a client secret.
   Future<TwitchDeviceCode> createDeviceCode({
     required String scopes,
-    String deviceClientId = twitchDeviceLoginClientId,
+    String deviceClientId = clientId,
   }) async {
     final body = Uri(
       queryParameters: {'client_id': deviceClientId, 'scopes': scopes},
@@ -222,7 +222,7 @@ class TwitchApi extends BaseApiClient {
   /// Exchanges a device code for tokens; `null` means authorization is pending.
   Future<TwitchOAuthToken?> pollDeviceCode({
     required String deviceCode,
-    String deviceClientId = twitchDeviceLoginClientId,
+    String deviceClientId = clientId,
   }) async {
     try {
       final data = await post<JsonMap>(

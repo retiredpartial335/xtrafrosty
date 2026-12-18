@@ -28,7 +28,9 @@ Allow a user to browse public Twitch content without signing into a Twitch accou
 - `lib/main.dart`
   - Creates the shared Dio clients and installs both Twitch interceptors.
 - `.github/workflows/build-apk.yml`
-  - Currently injects both `CLIENT_ID` and `SECRET` into the release build.
+  - Builds the development APK without `CLIENT_ID` or `SECRET` Dart defines.
+  - Store/release workflows inject them explicitly; the development build uses
+    the default `CLIENT_ID` and an empty `SECRET`.
 
 ## Required behavior
 

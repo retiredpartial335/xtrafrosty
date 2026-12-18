@@ -25,10 +25,10 @@ the SharedPreferences value `settings`.
 | `SettingsStore` field | Effect |
 | --- | --- |
 | `adBlockEnabled` | Master switch; default enabled. |
-| `adBlockSwapPlus` | Try same-resolution alternate player types first. |
-| `adBlockClassicSwap` | Try classic candidates after Swap+. |
-| `adBlockPreserveQuality` | Require matching resolution in both phases. |
-| `adBlockStripOnFailure` | Clean identified ad segments after swap failure. |
+| `adBlockSwapPlus` | Try same-resolution alternate player types first; default enabled. |
+| `adBlockClassicSwap` | Try classic candidates after Swap+; default enabled. |
+| `adBlockPreserveQuality` | Require matching resolution in both phases; default enabled. |
+| `adBlockStripOnFailure` | Clean identified ad segments after swap failure; default enabled. |
 | `adBlockVodMode` | Prefer the live DVR playlist; default off. |
 
 Controls are in `lib/screens/settings/ad_block_settings.dart`.

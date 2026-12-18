@@ -270,8 +270,11 @@ void main() {
               requestOptions.headers['Content-Type'],
               'application/x-www-form-urlencoded',
             );
-            expect(requestOptions.data, contains('client_id='));
-            expect(requestOptions.data, contains('scopes=user'));
+            final body = Uri.splitQueryString(
+              requestOptions.data as String,
+            );
+            expect(body['client_id'], '7ih58sg2p5by886dcx5w5ughz85lzo');
+            expect(body['scopes'], 'user:read:follows');
             return {
               'device_code': 'device-code',
               'user_code': 'ABCD-EFGH',

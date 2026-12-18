@@ -7,18 +7,21 @@ Purpose: dated rationale for current authentication and playback choices.
 ### Public Client ID
 
 - **Status:** Current interim choice.
-- **Choice:** Keep build-supplied `CLIENT_ID` for Helix and WebView OAuth.
+- **Choice:** Use build-supplied `CLIENT_ID` for Helix, device-code login, and
+  WebView OAuth.
 - **Why:** Existing Helix paths still need the client-credentials flow while
-  anonymous API migration is incomplete. A Client ID is public, not a secret.
+  anonymous API migration is incomplete. Twitch rejected the old hard-coded
+  device ID but accepted the configured app ID. A Client ID is public.
 - **See:** [`AUTH.md`](AUTH.md); secret-handling risks remain documented there.
 
 ### Login flow
 
-- **Status:** WebView and device-code flows implemented; verification pending.
-- **Choice:** Keep WebView OAuth and add device-code login using the public
-  Android flow used by XtraPlus.
-- **Why:** Device-code login avoids requiring users to enter a Client ID or
-  Client Secret. Validate on CI and a real Android device.
+- **Status:** Device-code flow starts with the configured ID; end-to-end
+  verification pending. WebView uses the callback shown in the device error;
+  console registration still needs verification.
+- **Choice:** Route expired-session login through device code; retain WebView
+  OAuth for other account/web-session paths with a configurable callback.
+- **Why:** Device code avoids redirect callbacks and does not require a secret.
 - **See:** [`AUTH.md`](AUTH.md).
 
 ### Ad recovery and parity

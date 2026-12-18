@@ -39,10 +39,26 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
       - name: Build APK
         env:
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
-        run: flutter build apk --release
+          TWITCH_CLIENT_ID: ${{ vars.TWITCH_CLIENT_ID }}
+          TWITCH_REDIRECT_URI: ${{ vars.TWITCH_REDIRECT_URI }}
+        run: |
+          flutter_args=()
+          if [[ -n "$TWITCH_CLIENT_ID" ]]; then
+            flutter_args+=(--dart-define="CLIENT_ID=$TWITCH_CLIENT_ID")
+          fi
+          if [[ -n "$TWITCH_REDIRECT_URI" ]]; then
+            flutter_args+=(--dart-define="TWITCH_REDIRECT_URI=$TWITCH_REDIRECT_URI")
+          fi
+          flutter build apk --release "${flutter_args[@]}"
 
       - uses: actions/upload-artifact@v4
         with:
