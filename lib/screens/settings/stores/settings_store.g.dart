@@ -25,6 +25,7 @@ SettingsStore _$SettingsStoreFromJson(
   ..useTextureRendering = json['useTextureRendering'] as bool? ?? true
   ..useNativePlayer = json['useNativePlayer'] as bool? ?? true
   ..adBlockEnabled = json['adBlockEnabled'] as bool? ?? true
+  ..adBlockVodMode = json['adBlockVodMode'] as bool? ?? false
   ..adBlockSwapPlus = json['adBlockSwapPlus'] as bool? ?? true
   ..adBlockClassicSwap = json['adBlockClassicSwap'] as bool? ?? true
   ..adBlockStripOnFailure = json['adBlockStripOnFailure'] as bool? ?? true
@@ -113,6 +114,7 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'useTextureRendering': instance.useTextureRendering,
   'useNativePlayer': instance.useNativePlayer,
   'adBlockEnabled': instance.adBlockEnabled,
+  'adBlockVodMode': instance.adBlockVodMode,
   'adBlockSwapPlus': instance.adBlockSwapPlus,
   'adBlockClassicSwap': instance.adBlockClassicSwap,
   'adBlockStripOnFailure': instance.adBlockStripOnFailure,
@@ -362,74 +364,92 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     });
   }
 
-  late final _adBlockEnabledAtom = Atom(
+  late final _$adBlockEnabledAtom = Atom(
     name: '_SettingsStoreBase.adBlockEnabled',
     context: context,
   );
 
   @override
   bool get adBlockEnabled {
-    _adBlockEnabledAtom.reportRead();
+    _$adBlockEnabledAtom.reportRead();
     return super.adBlockEnabled;
   }
 
   @override
   set adBlockEnabled(bool value) {
-    _adBlockEnabledAtom.reportWrite(value, super.adBlockEnabled, () {
+    _$adBlockEnabledAtom.reportWrite(value, super.adBlockEnabled, () {
       super.adBlockEnabled = value;
     });
   }
 
-  late final _adBlockSwapPlusAtom = Atom(
+  late final _$adBlockVodModeAtom = Atom(
+    name: '_SettingsStoreBase.adBlockVodMode',
+    context: context,
+  );
+
+  @override
+  bool get adBlockVodMode {
+    _$adBlockVodModeAtom.reportRead();
+    return super.adBlockVodMode;
+  }
+
+  @override
+  set adBlockVodMode(bool value) {
+    _$adBlockVodModeAtom.reportWrite(value, super.adBlockVodMode, () {
+      super.adBlockVodMode = value;
+    });
+  }
+
+  late final _$adBlockSwapPlusAtom = Atom(
     name: '_SettingsStoreBase.adBlockSwapPlus',
     context: context,
   );
 
   @override
   bool get adBlockSwapPlus {
-    _adBlockSwapPlusAtom.reportRead();
+    _$adBlockSwapPlusAtom.reportRead();
     return super.adBlockSwapPlus;
   }
 
   @override
   set adBlockSwapPlus(bool value) {
-    _adBlockSwapPlusAtom.reportWrite(value, super.adBlockSwapPlus, () {
+    _$adBlockSwapPlusAtom.reportWrite(value, super.adBlockSwapPlus, () {
       super.adBlockSwapPlus = value;
     });
   }
 
-  late final _adBlockClassicSwapAtom = Atom(
+  late final _$adBlockClassicSwapAtom = Atom(
     name: '_SettingsStoreBase.adBlockClassicSwap',
     context: context,
   );
 
   @override
   bool get adBlockClassicSwap {
-    _adBlockClassicSwapAtom.reportRead();
+    _$adBlockClassicSwapAtom.reportRead();
     return super.adBlockClassicSwap;
   }
 
   @override
   set adBlockClassicSwap(bool value) {
-    _adBlockClassicSwapAtom.reportWrite(value, super.adBlockClassicSwap, () {
+    _$adBlockClassicSwapAtom.reportWrite(value, super.adBlockClassicSwap, () {
       super.adBlockClassicSwap = value;
     });
   }
 
-  late final _adBlockStripOnFailureAtom = Atom(
+  late final _$adBlockStripOnFailureAtom = Atom(
     name: '_SettingsStoreBase.adBlockStripOnFailure',
     context: context,
   );
 
   @override
   bool get adBlockStripOnFailure {
-    _adBlockStripOnFailureAtom.reportRead();
+    _$adBlockStripOnFailureAtom.reportRead();
     return super.adBlockStripOnFailure;
   }
 
   @override
   set adBlockStripOnFailure(bool value) {
-    _adBlockStripOnFailureAtom.reportWrite(
+    _$adBlockStripOnFailureAtom.reportWrite(
       value,
       super.adBlockStripOnFailure,
       () {
@@ -438,20 +458,20 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     );
   }
 
-  late final _adBlockPreserveQualityAtom = Atom(
+  late final _$adBlockPreserveQualityAtom = Atom(
     name: '_SettingsStoreBase.adBlockPreserveQuality',
     context: context,
   );
 
   @override
   bool get adBlockPreserveQuality {
-    _adBlockPreserveQualityAtom.reportRead();
+    _$adBlockPreserveQualityAtom.reportRead();
     return super.adBlockPreserveQuality;
   }
 
   @override
   set adBlockPreserveQuality(bool value) {
-    _adBlockPreserveQualityAtom.reportWrite(
+    _$adBlockPreserveQualityAtom.reportWrite(
       value,
       super.adBlockPreserveQuality,
       () {
@@ -1353,6 +1373,12 @@ showVideo: ${showVideo},
 defaultToHighestQuality: ${defaultToHighestQuality},
 useTextureRendering: ${useTextureRendering},
 useNativePlayer: ${useNativePlayer},
+adBlockEnabled: ${adBlockEnabled},
+adBlockVodMode: ${adBlockVodMode},
+adBlockSwapPlus: ${adBlockSwapPlus},
+adBlockClassicSwap: ${adBlockClassicSwap},
+adBlockStripOnFailure: ${adBlockStripOnFailure},
+adBlockPreserveQuality: ${adBlockPreserveQuality},
 showOverlay: ${showOverlay},
 toggleableOverlay: ${toggleableOverlay},
 showLatency: ${showLatency},

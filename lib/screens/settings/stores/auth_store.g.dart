@@ -145,8 +145,10 @@ mixin _$AuthStore on AuthBase, Store {
   );
 
   @override
-  Future<void> login({required String token}) {
-    return _$loginAsyncAction.run(() => super.login(token: token));
+  Future<void> login({required String token, String? refreshToken}) {
+    return _$loginAsyncAction.run(
+      () => super.login(token: token, refreshToken: refreshToken),
+    );
   }
 
   late final _$completeModeratorUpgradeAsyncAction = AsyncAction(
