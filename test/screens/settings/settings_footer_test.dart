@@ -25,6 +25,7 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -1200));
     await tester.pumpAndSettle();
 
+    expect(find.byTooltip('Support xtrafrosty'), findsNothing);
     expect(find.textContaining('Frosty by', findRichText: true), findsOneWidget);
     expect(find.text('Tommy Chow'), findsOneWidget);
     expect(
