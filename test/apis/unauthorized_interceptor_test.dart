@@ -10,6 +10,18 @@ import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
 
 class MockAuthStore extends Mock implements AuthStore {}
 
+class _RecordingErrorInterceptorHandler extends ErrorInterceptorHandler {
+  DioException? rejected;
+
+  @override
+  void reject(
+    DioException error, [
+    bool callFollowingErrorInterceptor = false,
+  ]) {
+    rejected = error;
+  }
+}
+
 void main() {
   testWidgets('expired-session login opens device-code login', (tester) async {
     final authStore = MockAuthStore();
@@ -34,19 +46,10 @@ void main() {
       requestOptions: requestOptions,
       response: Response(requestOptions: requestOptions, statusCode: 401),
     );
-    final handler = ErrorInterceptorHandler();
+    final handler = _RecordingErrorInterceptorHandler();
     UnauthorizedInterceptor(authStore).onError(error, handler);
 
-    await expectLater(
-      handler.future,
-      throwsA(
-        isA<InterceptorState<DioException>>().having(
-          (state) => state.type,
-          'type',
-          InterceptorResultType.reject,
-        ),
-      ),
-    );
+    expect(handler.rejected, same(error));
 
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log in'));
@@ -81,19 +84,10 @@ void main() {
       requestOptions: requestOptions,
       response: Response(requestOptions: requestOptions, statusCode: 401),
     );
-    final handler = ErrorInterceptorHandler();
+    final handler = _RecordingErrorInterceptorHandler();
     UnauthorizedInterceptor(authStore).onError(error, handler);
 
-    await expectLater(
-      handler.future,
-      throwsA(
-        isA<InterceptorState<DioException>>().having(
-          (state) => state.type,
-          'type',
-          InterceptorResultType.reject,
-        ),
-      ),
-    );
+    expect(handler.rejected, same(error));
 
     await tester.pumpAndSettle();
 
