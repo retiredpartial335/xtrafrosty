@@ -1,31 +1,35 @@
-![Showcase of the xtrafrosty app with screenshots in a masonry grid](https://github.com/tommyxchow/frosty/assets/54859075/09178dcc-2fd2-4618-8076-502719159424)
+# xtrafrosty
+
+A rebranded, unofficial Twitch client for Android. Browse freely, sign in when you want, and keep the chat and stream experience comfortable.
+
+![xtrafrosty app showcase](./assets/xtrafrosty-showcase.png)
 
 <p>
-  <a href="https://github.com/tommyxchow/frosty/actions/workflows/ci.yml">
+  <a href="https://github.com/retiredpartial335/frosty/actions/workflows/ci.yml">
     <img
       alt="Badge showing the CI status."
-      src="https://github.com/tommyxchow/frosty/actions/workflows/ci.yml/badge.svg"
+      src="https://github.com/retiredpartial335/frosty/actions/workflows/ci.yml/badge.svg"
     />
   </a>
-  <a href="https://github.com/tommyxchow/frosty/issues">
+  <a href="https://github.com/retiredpartial335/frosty/issues">
     <img
       alt="Badge showing the number of open issues."
       src="https://img.shields.io/github/issues/tommyxchow/frosty"
     />
   </a>
-  <a href="https://github.com/tommyxchow/frosty/commits">
+  <a href="https://github.com/retiredpartial335/frosty/commits">
     <img
       alt="Badge showing the date of the last commit."
       src="https://img.shields.io/github/last-commit/tommyxchow/frosty"
     />
   </a>
-  <a href="https://github.com/tommyxchow/frosty/blob/main/LICENSE">
+  <a href="https://github.com/retiredpartial335/frosty/blob/main/LICENSE">
     <img
       alt="Badge showing the current license of the repo."
       src="https://img.shields.io/github/license/tommyxchow/frosty"
     />
   </a>
-  <a href="https://github.com/tommyxchow/frosty/releases/latest">
+  <a href="https://github.com/retiredpartial335/frosty/releases/latest">
     <img
       alt="Badge showing the version of the latest release."
       src="https://img.shields.io/github/v/release/tommyxchow/frosty"
@@ -35,24 +39,9 @@
 
 ## Download
 
-<p>
-  <a href="https://apps.apple.com/us/app/frosty-for-twitch/id1603987585">
-    <img
-      title="Get it on iOS (Apple App Store)"
-      alt="Apple App Store badge."
-      src="https://user-images.githubusercontent.com/54859075/160051843-1d8b2186-97e9-4edd-a957-bb4797b71b4a.svg"
-      width="200px"
-    />
-  </a>
-  <a href="https://play.google.com/store/apps/details?id=com.tommychow.frosty">
-    <img
-      title="Get it on Android (Google Play Store)"
-      alt="Google Play Store badge."
-      src="https://user-images.githubusercontent.com/54859075/160051854-21a57556-6b5a-41e9-8127-334daf1fac47.svg"
-      width="225px"
-    />
-  </a>
-</p>
+The latest development APK is uploaded as the `xtrafrosty-apk` artifact from [GitHub Actions](https://github.com/retiredpartial335/frosty/actions/workflows/build-apk.yml).
+
+Development builds are debug-signed when no upload keystore is configured. Do not install them over an APK signed with a different key.
 
 ## Why
 
@@ -75,13 +64,15 @@ The official Twitch mobile app doesn't support emotes from [7TV](https://chrome.
 - Sleep timer
 - And more...
 
-For a more detailed overview, visit [frostyapp.io](https://www.frostyapp.io/).
-
 ## Development setup
 
 1. [Install Flutter](https://docs.flutter.dev/get-started/install).
 
-2. Clone this repo (e.g., `git clone https://github.com/tommyxchow/frosty.git`).
+2. Clone this repo:
+
+   ```bash
+   git clone https://github.com/retiredpartial335/frosty.git
+   ```
 
 3. Go to the [Twitch dev console](https://dev.twitch.tv/login) and register a new application to retrieve a **Client ID** and **Client Secret**.
 
@@ -99,15 +90,6 @@ For a more detailed overview, visit [frostyapp.io](https://www.frostyapp.io/).
 
 > [!IMPORTANT]
 > xtrafrosty uses [MobX](https://mobx.netlify.app/) for state management. Please refer to the documentation about code generation, otherwise your changes within MobX stores may not be applied.
-
-## Donate
-
-If you appreciate my work and would like to donate/tip, you can through:
-
-- [GitHub Sponsors](https://github.com/sponsors/tommyxchow)
-- [Buy Me a Coffee](https://www.buymeacoffee.com/tommychow)
-
-Otherwise, downloading xtrafrosty, leaving a review, or starring this repository is more than enough to show support. Thank you!
 
 ## License
 
