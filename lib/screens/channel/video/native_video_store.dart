@@ -19,6 +19,7 @@ import 'package:xtrafrosty/screens/channel/video/video_timing_constants.dart';
 import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
 import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
 import 'package:xtrafrosty/services/adblock/ad_block_proxy.dart';
+import 'package:xtrafrosty/services/adblock/ad_block_vod.dart';
 import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_pip_mode/simple_pip.dart';
@@ -96,6 +97,7 @@ abstract class NativeVideoStoreBase
     userLogin: userLogin,
     userId: userId,
   );
+  AdBlockVodResolver? _adBlockVodResolver;
   ReactionDisposer? _disposeAndroidAutoPipReaction;
   ReactionDisposer? _disposeVideoModeReaction;
   ReactionDisposer? _disposeAdBlockSettingsReaction;
@@ -195,6 +197,7 @@ abstract class NativeVideoStoreBase
         classicSwapEnabled: settingsStore.adBlockClassicSwap,
         preserveQuality: settingsStore.adBlockPreserveQuality,
         stripOnFailure: settingsStore.adBlockStripOnFailure,
+        vodMode: settingsStore.adBlockVodMode,
       );
     });
 
@@ -424,7 +427,27 @@ abstract class NativeVideoStoreBase
       classicSwapEnabled: settingsStore.adBlockClassicSwap,
       preserveQuality: settingsStore.adBlockPreserveQuality,
       stripOnFailure: settingsStore.adBlockStripOnFailure,
+      vodMode: settingsStore.adBlockVodMode,
     );
+
+    String? vodMaster;
+    if (settingsStore.adBlockEnabled && settingsStore.adBlockVodMode) {
+      try {
+        _adBlockVodResolver ??= AdBlockVodResolver(twitchGqlApi);
+        vodMaster = await _adBlockVodResolver!.resolveMasterPlaylist(
+          channelLogin: userLogin,
+        );
+        if (vodMaster == null) {
+          debugPrint(
+            'NativeVideoStore: live VOD unavailable; using Swap fallback',
+          );
+        }
+      } catch (e) {
+        debugPrint(
+          'NativeVideoStore: live VOD lookup failed; using Swap fallback: $e',
+        );
+      }
+    }
 
     if (settingsStore.adBlockEnabled) {
       try {
@@ -432,6 +455,7 @@ abstract class NativeVideoStoreBase
           login: userLogin,
           usherUrl: hlsUrl,
           headers: TwitchGqlApi.playbackHttpHeaders,
+          vodMaster: vodMaster,
           backupUrlBuilder: (login, platform, playerType) async {
             // Keep the same web-session identity for subscribers/Turbo users.
             // Guest playback naturally passes null and stays anonymous.
@@ -445,10 +469,10 @@ abstract class NativeVideoStoreBase
                 playerType: playerType,
               );
             } catch (error) {
-              if (backupAuthToken == null) rethrow;
-              if (error is UnauthorizedException) {
-                await authStore.invalidateGqlToken();
+              if (backupAuthToken == null || error is! UnauthorizedException) {
+                rethrow;
               }
+              await authStore.invalidateGqlToken();
               // A stale web session must not prevent guest-style backup swap.
               backupToken = await twitchGqlApi.getPlaybackAccessToken(
                 login: login,
@@ -1303,6 +1327,7 @@ abstract class NativeVideoStoreBase
     _disposeVideoModeReaction?.call();
     _disposeAdBlockSettingsReaction?.call();
     _disposeController();
+    _adBlockVodResolver?.close();
   }
 
   /// Tears down the native player and all of its observers. Releases the

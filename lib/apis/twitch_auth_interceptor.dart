@@ -10,22 +10,23 @@ class TwitchAuthInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    // Check if this is a Twitch API request that needs authentication
     if (_shouldAddTwitchHeaders(options.uri)) {
-      // Add Twitch auth headers automatically
-      final twitchHeaders = _authStore.headersTwitch;
-      options.headers.addAll(twitchHeaders);
+      final existingHeaders = options.headers.keys
+          .map((key) => key.toString().toLowerCase())
+          .toSet();
+      for (final entry in _authStore.headersTwitch.entries) {
+        if (!existingHeaders.contains(entry.key.toLowerCase())) {
+          options.headers[entry.key] = entry.value;
+        }
+      }
     }
 
     handler.next(options);
   }
 
-  /// Determines if the request URL is for a Twitch API endpoint that requires authentication
   bool _shouldAddTwitchHeaders(Uri uri) {
-    final url = uri.toString();
-
-    // Add headers for Twitch Helix API and OAuth endpoints
-    return url.startsWith('https://api.twitch.tv/helix') ||
-        url.startsWith('https://id.twitch.tv/oauth2');
+    return uri.scheme == 'https' &&
+        uri.host == 'api.twitch.tv' &&
+        uri.path.startsWith('/helix/');
   }
 }

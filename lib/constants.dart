@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 
 /// Twitch API client ID.
-const clientId = String.fromEnvironment('CLIENT_ID');
+const clientId = String.fromEnvironment(
+  'CLIENT_ID',
+  defaultValue: 'ilfexgv3nnljz3isbm257gzwrzr7bi',
+);
 
 /// Twitch GQL client ID (web player, used for playback access tokens).
 const twitchGqlClientId = 'kimne78kx3ncx6brgo4mv6wki5h1ko';
+
+/// Twitch Android client ID used by XtraPlus's public device-code login flow.
+const twitchDeviceLoginClientId = 'kd1unb4b3q4t58fwlpcbzcbnm76a8fp';
+const twitchDeviceLoginScopes =
+    'channel_read chat:read user_blocks_edit user_blocks_read '
+    'user_follows_edit user_read';
 
 /// SharedPreferences key for the per-channel last-selected stream quality.
 /// A saved variant that doesn't exist on the target channel (e.g. 1080p on a

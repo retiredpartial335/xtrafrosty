@@ -63,13 +63,16 @@ class _Session {
     required this.usherUrl,
     required this.headers,
     required this.backupBuilder,
+    required this.vodMaster,
   });
 
   final String login;
   final String usherUrl;
   final Map<String, String> headers;
   final BackupUsherUrlBuilder backupBuilder;
+  final String? vodMaster;
   List<HlsVariant> variants = const [];
+  List<HlsVariant> fallbackVariants = const [];
   final Map<String, _BackupMaster> backups = {};
   String? workingKey;
   Future<String?>? backupFuture;
@@ -105,6 +108,7 @@ class AdBlockProxy {
   bool classicSwapEnabled = true;
   bool preserveQuality = true;
   bool stripOnFailure = true;
+  bool vodMode = false;
 
   void configure({
     required bool enabled,
@@ -112,12 +116,14 @@ class AdBlockProxy {
     required bool classicSwapEnabled,
     required bool preserveQuality,
     required bool stripOnFailure,
+    required bool vodMode,
   }) {
     this.enabled = enabled;
     this.swapPlusEnabled = swapPlusEnabled;
     this.classicSwapEnabled = classicSwapEnabled;
     this.preserveQuality = preserveQuality;
     this.stripOnFailure = stripOnFailure;
+    this.vodMode = vodMode;
   }
 
   Future<void> _ensureStarted() async {
@@ -133,6 +139,7 @@ class AdBlockProxy {
     required String usherUrl,
     required Map<String, String> headers,
     required BackupUsherUrlBuilder backupUrlBuilder,
+    String? vodMaster,
   }) async {
     await _ensureStarted();
     final id = (_nextId++).toString();
@@ -141,6 +148,7 @@ class AdBlockProxy {
       usherUrl: usherUrl,
       headers: headers,
       backupBuilder: backupUrlBuilder,
+      vodMaster: vodMaster,
     );
     while (_sessions.length > _maxSessions) {
       _sessions.remove(_sessions.keys.first);
@@ -181,15 +189,24 @@ class AdBlockProxy {
       await req.response.close();
       return;
     }
-    final res = await _fetch(session.usherUrl, session.headers);
-    if (res.status != HttpStatus.ok) {
-      await _send(req, res.status, res.body);
+    final original = await _fetch(session.usherUrl, session.headers);
+    if (original.status == HttpStatus.ok) {
+      session.fallbackVariants = parseMasterVariants(
+        original.body,
+        session.usherUrl,
+      );
+    }
+    final master = session.vodMaster ??
+        (original.status == HttpStatus.ok ? original.body : null);
+    if (master == null) {
+      await _send(req, original.status, original.body);
       return;
     }
-    session.variants = parseMasterVariants(res.body, session.usherUrl);
+
+    session.variants = parseMasterVariants(master, session.usherUrl);
     final port = _server!.port;
     final rewritten = rewriteMasterVariants(
-      res.body,
+      master,
       (i) => 'http://127.0.0.1:$port/v/$id.m3u8?i=$i',
     );
     await _send(req, HttpStatus.ok, rewritten);
@@ -208,6 +225,51 @@ class AdBlockProxy {
     }
     final target = session.variants[index];
     final res = await _fetch(target.uri, session.headers);
+    if (session.vodMaster != null) {
+      if (res.status == HttpStatus.ok && !isAdPlaylist(res.body)) {
+        await _send(req, HttpStatus.ok, res.body);
+        return;
+      }
+
+      final fallbackTarget = pickMatchingVariant(
+        session.fallbackVariants,
+        target,
+      );
+      if (fallbackTarget != null) {
+        final fallback = await _fetch(fallbackTarget.uri, session.headers);
+        if (fallback.status == HttpStatus.ok &&
+            !isAdPlaylist(fallback.body)) {
+          await _send(req, HttpStatus.ok, fallback.body);
+          return;
+        }
+        if (fallback.status == HttpStatus.ok) {
+          final backup = await _findBackup(session, fallbackTarget);
+          if (backup != null) {
+            await _send(req, HttpStatus.ok, backup);
+            return;
+          }
+          await _send(
+            req,
+            HttpStatus.ok,
+            stripOnFailure ? stripAdSegments(fallback.body) : fallback.body,
+          );
+          return;
+        }
+      }
+
+      final backup = await _findBackup(session, fallbackTarget ?? target);
+      if (backup != null) {
+        await _send(req, HttpStatus.ok, backup);
+      } else if (res.status == HttpStatus.ok &&
+          stripOnFailure &&
+          isAdPlaylist(res.body)) {
+        await _send(req, HttpStatus.ok, stripAdSegments(res.body));
+      } else {
+        await _send(req, res.status, res.body);
+      }
+      return;
+    }
+
     if (res.status != HttpStatus.ok || !enabled || !isAdPlaylist(res.body)) {
       await _send(req, res.status, res.body);
       return;
@@ -250,12 +312,12 @@ class AdBlockProxy {
         target,
         qualityCandidates,
         tried: tried,
-        requireSameResolution: preserveQuality,
+        requireSameResolution: true,
       );
       if (sameQuality != null) return sameQuality;
     }
 
-    // Classic Swap/VAFT phase is an independently configurable fallback.
+    // Classic Swap/VAFT is the fallback when the quality-preserving phase fails.
     if (classicSwapEnabled) {
       final fallbackCandidates = _orderedCandidates(s, candidates);
       final fallback = await _tryCandidates(
@@ -263,7 +325,7 @@ class AdBlockProxy {
         target,
         fallbackCandidates,
         tried: tried,
-        requireSameResolution: false,
+        requireSameResolution: preserveQuality,
       );
       if (fallback != null) return fallback;
     }

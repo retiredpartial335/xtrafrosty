@@ -55,6 +55,38 @@ class TwitchGqlApi extends BaseApiClient {
     return post<JsonMap>('/gql', data: body, headers: headers);
   }
 
+  /// Reads the current broadcast identifier and start time for live-VOD lookup.
+  Future<TwitchLiveStreamMetadata?> getLiveStreamMetadata({
+    required String login,
+    String? authToken,
+  }) async {
+    final response = await executeQuery(
+      body: {
+        'operationName': 'LiveStreamMetadata',
+        'query':
+            'query LiveStreamMetadata(\$login: String!) { user(login: \$login) { stream { id createdAt } } }',
+        'variables': {'login': login},
+      },
+      authToken: authToken,
+    );
+    final errors = response['errors'];
+    if (errors is List && errors.isNotEmpty) {
+      throw ApiException('Twitch rejected the live stream metadata query');
+    }
+    final data = response['data'];
+    if (data is! Map<String, dynamic>) return null;
+    final user = data['user'];
+    if (user is! Map<String, dynamic>) return null;
+    final stream = user['stream'];
+    if (stream is! Map<String, dynamic>) return null;
+    final id = stream['id']?.toString();
+    final createdAt = stream['createdAt']?.toString();
+    if (id == null || id.isEmpty || createdAt == null || createdAt.isEmpty) {
+      return null;
+    }
+    return TwitchLiveStreamMetadata(id: id, createdAt: createdAt);
+  }
+
   /// Fetches a playback access token for the given channel [login].
   ///
   /// When [authToken] is provided, the request is authenticated which may
@@ -154,4 +186,11 @@ class TwitchGqlApi extends BaseApiClient {
     }
     return buffer.toString();
   }
+}
+
+class TwitchLiveStreamMetadata {
+  const TwitchLiveStreamMetadata({required this.id, required this.createdAt});
+
+  final String id;
+  final String createdAt;
 }

@@ -23,6 +23,7 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
       classicSwapEnabled: settings.adBlockClassicSwap,
       preserveQuality: settings.adBlockPreserveQuality,
       stripOnFailure: settings.adBlockStripOnFailure,
+      vodMode: settings.adBlockVodMode,
     );
   }
 
@@ -62,13 +63,17 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('xtrafrosty adblock',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          )),
+                      Text(
+                        'xtrafrosty adblock',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
-                        enabled ? 'Playback protection is enabled' : 'Ad blocking is paused',
+                        enabled
+                            ? 'Playback protection is enabled'
+                            : 'Ad blocking is paused',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -77,7 +82,9 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
                   ),
                 ),
                 Icon(
-                  enabled ? Icons.check_circle_rounded : Icons.pause_circle_outline_rounded,
+                  enabled
+                      ? Icons.check_circle_rounded
+                      : Icons.pause_circle_outline_rounded,
                   color: enabled ? colors.primary : colors.onSurfaceVariant,
                 ),
               ],
@@ -87,9 +94,18 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
               spacing: 7,
               runSpacing: 7,
               children: [
-                _ModeChip(label: 'Swap+', active: enabled && settings.adBlockSwapPlus),
-                _ModeChip(label: 'Classic fallback', active: enabled && settings.adBlockClassicSwap),
-                _ModeChip(label: 'Playlist cleanup', active: enabled && settings.adBlockStripOnFailure),
+                _ModeChip(
+                  label: 'Swap+',
+                  active: enabled && settings.adBlockSwapPlus,
+                ),
+                _ModeChip(
+                  label: 'Classic Swap',
+                  active: enabled && settings.adBlockClassicSwap,
+                ),
+                _ModeChip(
+                  label: 'Live VOD',
+                  active: enabled && settings.adBlockVodMode,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -97,42 +113,59 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: const Text('Enable ad blocking'),
-              subtitle: const Text('Route native-player HLS playlists through the local ad filter.'),
+              subtitle: const Text(
+                'Route native-player HLS playlists through the local ad filter.',
+              ),
               value: enabled,
               onChanged: (value) => _update(() => settings.adBlockEnabled = value),
             ),
             Divider(color: colors.outlineVariant.withValues(alpha: .45), height: 1),
             _OptionTile(
-              icon: Icons.auto_awesome_rounded,
+              icon: Icons.high_quality_rounded,
               title: 'Swap+ quality matching',
-              subtitle: 'Try alternate player types first, keeping the current resolution when possible.',
+              subtitle: 'Try the same resolution before using classic Swap.',
               value: settings.adBlockSwapPlus,
               enabled: enabled,
-              onChanged: (value) => _update(() => settings.adBlockSwapPlus = value),
+              onChanged: (value) =>
+                  _update(() => settings.adBlockSwapPlus = value),
             ),
             _OptionTile(
               icon: Icons.swap_horiz_rounded,
               title: 'Classic Swap fallback',
-              subtitle: 'Try the wider VAFT-style player list if Swap+ cannot find a backup.',
+              subtitle:
+                  'Try broader player types if Swap+ cannot recover playback.',
               value: settings.adBlockClassicSwap,
               enabled: enabled,
-              onChanged: (value) => _update(() => settings.adBlockClassicSwap = value),
+              onChanged: (value) =>
+                  _update(() => settings.adBlockClassicSwap = value),
             ),
             _OptionTile(
-              icon: Icons.high_quality_rounded,
+              icon: Icons.lock_clock_rounded,
               title: 'Strict quality matching',
-              subtitle: 'Only accept a backup at the same resolution during the Swap+ pass.',
+              subtitle: 'Do not switch to a different resolution during recovery.',
               value: settings.adBlockPreserveQuality,
-              enabled: enabled && settings.adBlockSwapPlus,
-              onChanged: (value) => _update(() => settings.adBlockPreserveQuality = value),
+              enabled: enabled,
+              onChanged: (value) =>
+                  _update(() => settings.adBlockPreserveQuality = value),
             ),
             _OptionTile(
-              icon: Icons.content_cut_rounded,
+              icon: Icons.cleaning_services_rounded,
               title: 'Clean ad segments on failure',
-              subtitle: 'If no backup playlist works, remove detected ad segments as a last resort.',
+              subtitle: 'Remove identified ad segments if both Swap attempts fail.',
               value: settings.adBlockStripOnFailure,
               enabled: enabled,
-              onChanged: (value) => _update(() => settings.adBlockStripOnFailure = value),
+              onChanged: (value) =>
+                  _update(() => settings.adBlockStripOnFailure = value),
+            ),
+            Divider(color: colors.outlineVariant.withValues(alpha: .45), height: 1),
+            _OptionTile(
+              icon: Icons.live_tv_rounded,
+              title: 'Live VOD mode',
+              subtitle:
+                  "Use Twitch's live DVR playlist when available; fall back to Swap if it is not ready.",
+              value: settings.adBlockVodMode,
+              enabled: enabled,
+              onChanged: (value) => _update(() => settings.adBlockVodMode = value),
             ),
             const SizedBox(height: 7),
             Container(
@@ -148,7 +181,10 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      'Works with the native player only. Twitch ad delivery changes frequently, so swapping and cleanup are best-effort; some ad breaks may still appear, and cleanup can occasionally affect playback.',
+                      'Swap+ and classic Swap are configurable recovery steps. '
+                      'Live VOD can add about 30 seconds of delay and falls '
+                      'back to Swap when Twitch has not published its DVR '
+                      'playlist yet.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                         height: 1.35,
@@ -188,7 +224,10 @@ class _OptionTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return SwitchListTile.adaptive(
       contentPadding: EdgeInsets.zero,
-      secondary: Icon(icon, color: enabled ? colors.primary : colors.onSurfaceVariant),
+      secondary: Icon(
+        icon,
+        color: enabled ? colors.primary : colors.onSurfaceVariant,
+      ),
       title: Text(title),
       subtitle: Text(subtitle),
       value: value,

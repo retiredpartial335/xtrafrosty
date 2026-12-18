@@ -11,10 +11,14 @@ class SettingsStore extends _SettingsStoreBase with _$SettingsStore {
 
   factory SettingsStore.fromJson(Map<String, dynamic> json) {
     final store = _$SettingsStoreFromJson(json);
+    store.adBlockVodMode = json['adBlockVodMode'] as bool? ?? false;
     store._migrateNativePlayerDefault();
     return store;
   }
-  Map<String, dynamic> toJson() => _$SettingsStoreToJson(this);
+  Map<String, dynamic> toJson() => {
+    ..._$SettingsStoreToJson(this),
+    'adBlockVodMode': adBlockVodMode,
+  };
 }
 
 abstract class _SettingsStoreBase with Store {
@@ -77,6 +81,7 @@ abstract class _SettingsStoreBase with Store {
   static const defaultAdBlockClassicSwap = true;
   static const defaultAdBlockStripOnFailure = true;
   static const defaultAdBlockPreserveQuality = true;
+  static const defaultAdBlockVodMode = false;
 
   static const defaultShowOverlay = true;
   static const defaultToggleableOverlay = false;
@@ -104,6 +109,14 @@ abstract class _SettingsStoreBase with Store {
   @JsonKey(defaultValue: defaultAdBlockEnabled)
   @observable
   var adBlockEnabled = defaultAdBlockEnabled;
+
+  final Observable<bool> _adBlockVodMode = Observable(
+    defaultAdBlockVodMode,
+  );
+
+  bool get adBlockVodMode => _adBlockVodMode.value;
+
+  set adBlockVodMode(bool value) => _adBlockVodMode.value = value;
 
   @JsonKey(defaultValue: defaultAdBlockSwapPlus)
   @observable
@@ -154,6 +167,7 @@ abstract class _SettingsStoreBase with Store {
     useTextureRendering = defaultUseTextureRendering;
     useNativePlayer = defaultUseNativePlayer;
     adBlockEnabled = defaultAdBlockEnabled;
+    adBlockVodMode = defaultAdBlockVodMode;
     adBlockSwapPlus = defaultAdBlockSwapPlus;
     adBlockClassicSwap = defaultAdBlockClassicSwap;
     adBlockStripOnFailure = defaultAdBlockStripOnFailure;

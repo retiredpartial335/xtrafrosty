@@ -132,6 +132,12 @@ class TwitchApi extends BaseApiClient {
 
   /// Returns a token for an anonymous user.
   Future<String> getDefaultToken() async {
+    if (clientId.isEmpty || secret.isEmpty) {
+      throw const ApiException(
+        'An app client secret is required for a default Helix token',
+      );
+    }
+
     // Use custom base URL for OAuth
     final data = await post<JsonMap>(
       '$_oauthBaseUrl/token',
@@ -154,16 +160,20 @@ class TwitchApi extends BaseApiClient {
     try {
       final data = await get<JsonMap>(
         '$_oauthBaseUrl/validate',
-        headers: {'Authorization': 'Bearer $token'},
+        headers: {'Authorization': 'OAuth $token'},
       );
       final scopes = data['scopes'];
       final scopeList = scopes is List
           ? scopes.map((scope) => scope.toString()).toList()
           : const <String>[];
       final userId = data['user_id']?.toString();
+      final validatedClientId = data['client_id']?.toString();
       return TwitchTokenInfo(
         scopes: scopeList,
         userId: userId == null || userId.isEmpty ? null : userId,
+        clientId: validatedClientId == null || validatedClientId.isEmpty
+            ? null
+            : validatedClientId,
       );
     } on UnauthorizedException {
       // 401 -> token is invalid/expired (propagated from interceptor for validate requests)
@@ -173,6 +183,101 @@ class TwitchApi extends BaseApiClient {
       debugPrint('Token validation indeterminate: $e');
       rethrow;
     }
+  }
+
+  /// Starts Twitch's OAuth device authorization flow without a client secret.
+  Future<TwitchDeviceCode> createDeviceCode({
+    required String scopes,
+    String deviceClientId = twitchDeviceLoginClientId,
+  }) async {
+    final body = Uri(
+      queryParameters: {'client_id': deviceClientId, 'scopes': scopes},
+    ).query;
+    final data = await post<JsonMap>(
+      '$_oauthBaseUrl/device',
+      data: body,
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    );
+    final deviceCode = data['device_code'];
+    final userCode = data['user_code'];
+    final verificationUri = data['verification_uri'];
+    final expiresIn = data['expires_in'];
+    final interval = data['interval'];
+    if (deviceCode is! String ||
+        userCode is! String ||
+        verificationUri is! String ||
+        expiresIn is! int ||
+        interval is! int) {
+      throw const ApiException('Twitch returned an invalid device code');
+    }
+    return TwitchDeviceCode(
+      deviceCode: deviceCode,
+      userCode: userCode,
+      verificationUri: verificationUri,
+      expiresIn: expiresIn,
+      interval: interval,
+    );
+  }
+
+  /// Exchanges a device code for tokens; `null` means authorization is pending.
+  Future<TwitchOAuthToken?> pollDeviceCode({
+    required String deviceCode,
+    String deviceClientId = twitchDeviceLoginClientId,
+  }) async {
+    try {
+      final data = await post<JsonMap>(
+        '$_oauthBaseUrl/token',
+        data: Uri(
+          queryParameters: {
+            'client_id': deviceClientId,
+            'device_code': deviceCode,
+            'grant_type':
+                'urn:ietf:params:oauth:grant-type:device_code',
+          },
+        ).query,
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      );
+      return _parseOAuthToken(data);
+    } on ApiException catch (error) {
+      if (error.message == 'authorization_pending') return null;
+      if (error.message == 'slow_down') {
+        throw const TwitchDeviceCodeSlowDownException();
+      }
+      rethrow;
+    }
+  }
+
+  /// Refreshes a user token using its paired client ID.
+  Future<TwitchOAuthToken> refreshUserToken({
+    required String refreshToken,
+    required String tokenClientId,
+  }) async {
+    final data = await post<JsonMap>(
+      '$_oauthBaseUrl/token',
+      data: Uri(
+        queryParameters: {
+          'client_id': tokenClientId,
+          'grant_type': 'refresh_token',
+          'refresh_token': refreshToken,
+        },
+      ).query,
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    );
+    return _parseOAuthToken(data);
+  }
+
+  TwitchOAuthToken _parseOAuthToken(JsonMap data) {
+    final accessToken = data['access_token'];
+    final refreshToken = data['refresh_token'];
+    final expiresIn = data['expires_in'];
+    if (accessToken is! String || accessToken.isEmpty) {
+      throw const ApiException('Twitch returned an invalid OAuth token');
+    }
+    return TwitchOAuthToken(
+      accessToken: accessToken,
+      refreshToken: refreshToken is String ? refreshToken : null,
+      expiresIn: expiresIn is int ? expiresIn : null,
+    );
   }
 
   /// Returns a [StreamsTwitch] object that contains the top 20 streams and a cursor for further requests.
@@ -602,6 +707,40 @@ class TwitchTokenInfo {
 
   /// Present for user access tokens; omitted for app access tokens.
   final String? userId;
+  final String? clientId;
 
-  const TwitchTokenInfo({required this.scopes, this.userId});
+  const TwitchTokenInfo({required this.scopes, this.userId, this.clientId});
+}
+
+class TwitchDeviceCode {
+  const TwitchDeviceCode({
+    required this.deviceCode,
+    required this.userCode,
+    required this.verificationUri,
+    required this.expiresIn,
+    required this.interval,
+  });
+
+  final String deviceCode;
+  final String userCode;
+  final String verificationUri;
+  final int expiresIn;
+  final int interval;
+}
+
+class TwitchOAuthToken {
+  const TwitchOAuthToken({
+    required this.accessToken,
+    this.refreshToken,
+    this.expiresIn,
+  });
+
+  final String accessToken;
+  final String? refreshToken;
+  final int? expiresIn;
+}
+
+class TwitchDeviceCodeSlowDownException extends ApiException {
+  const TwitchDeviceCodeSlowDownException()
+    : super('Twitch requested a slower device-code polling interval');
 }

@@ -218,13 +218,20 @@ void main() {
     test('returns scopes and user id for valid token', () async {
       dioAdapter.onGet(
         'https://id.twitch.tv/oauth2/validate',
-        (server) => server.reply(200, twitchValidateTokenResponse),
+        (server) {
+          expect(
+            server.requestOptions.headers['Authorization'],
+            'OAuth valid_token',
+          );
+          server.reply(200, twitchValidateTokenResponse);
+        },
       );
 
       final info = await api.validateToken(token: 'valid_token');
 
       expect(info?.scopes, ['chat:read', 'chat:edit']);
       expect(info?.userId, '12345');
+      expect(info?.clientId, 'test_client_id');
     });
 
     test('returns null for expired token (401)', () async {
@@ -247,6 +254,91 @@ void main() {
       expect(
         () => api.validateToken(token: 'some_token'),
         throwsA(isA<ServerException>()),
+      );
+    });
+  });
+
+  group('Twitch device authorization', () {
+    test('returns a device code and activation URL', () async {
+      dioAdapter.onPost(
+        'https://id.twitch.tv/oauth2/device',
+        (server) {
+          expect(server.requestOptions.headers['Content-Type'],
+              'application/x-www-form-urlencoded');
+          expect(server.requestOptions.data, contains('client_id='));
+          expect(server.requestOptions.data, contains('scopes=user'));
+          server.reply(200, {
+            'device_code': 'device-code',
+            'user_code': 'ABCD-EFGH',
+            'verification_uri': 'https://www.twitch.tv/activate',
+            'expires_in': 900,
+            'interval': 5,
+          });
+        },
+      );
+
+      final code = await api.createDeviceCode(scopes: 'user:read:follows');
+
+      expect(code.deviceCode, 'device-code');
+      expect(code.userCode, 'ABCD-EFGH');
+      expect(code.verificationUri, 'https://www.twitch.tv/activate');
+      expect(code.expiresIn, 900);
+      expect(code.interval, 5);
+    });
+
+    test('returns access and refresh tokens after authorization', () async {
+      dioAdapter.onPost(
+        'https://id.twitch.tv/oauth2/token',
+        (server) => server.reply(200, {
+          'access_token': 'access-token',
+          'refresh_token': 'refresh-token',
+          'expires_in': 14400,
+        }),
+      );
+
+      final token = await api.pollDeviceCode(deviceCode: 'device-code');
+
+      expect(token?.accessToken, 'access-token');
+      expect(token?.refreshToken, 'refresh-token');
+      expect(token?.expiresIn, 14400);
+    });
+
+    test('refreshes a token with the client ID that issued it', () async {
+      dioAdapter.onPost(
+        'https://id.twitch.tv/oauth2/token',
+        (server) {
+          expect(server.requestOptions.data, contains('client_id=paired-id'));
+          expect(server.requestOptions.data, contains('refresh_token=old'));
+          expect(server.requestOptions.data, contains('grant_type=refresh_token'));
+          server.reply(200, {
+            'access_token': 'new-access-token',
+            'refresh_token': 'new-refresh-token',
+            'expires_in': 14400,
+          });
+        },
+      );
+
+      final token = await api.refreshUserToken(
+        refreshToken: 'old-refresh-token',
+        tokenClientId: 'paired-id',
+      );
+
+      expect(token.accessToken, 'new-access-token');
+      expect(token.refreshToken, 'new-refresh-token');
+    });
+
+    test('returns null while Twitch waits for user authorization', () async {
+      dioAdapter.onPost(
+        'https://id.twitch.tv/oauth2/token',
+        (server) => server.reply(400, {
+          'error': 'authorization_pending',
+          'message': 'authorization_pending',
+        }),
+      );
+
+      expect(
+        await api.pollDeviceCode(deviceCode: 'device-code'),
+        isNull,
       );
     });
   });

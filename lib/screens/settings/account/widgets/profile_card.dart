@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:xtrafrosty/screens/onboarding/login_webview.dart';
+import 'package:xtrafrosty/screens/onboarding/twitch_device_login.dart';
 import 'package:xtrafrosty/screens/settings/account/account_options.dart';
 import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
 import 'package:xtrafrosty/utils/modal_bottom_sheet.dart';
@@ -128,17 +128,8 @@ class ProfileCard extends StatelessWidget {
           ),
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => LoginWebView()),
+            MaterialPageRoute(builder: (context) => const TwitchDeviceLogin()),
           ),
-          onLongPress: () async {
-            final clipboardText = (await Clipboard.getData(
-              Clipboard.kTextPlain,
-            ))?.text;
-
-            if (clipboardText == null) return;
-
-            authStore.login(token: clipboardText);
-          },
         );
       },
     );

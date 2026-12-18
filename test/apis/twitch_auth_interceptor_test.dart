@@ -35,16 +35,20 @@ void main() {
       expect(options.headers['Client-Id'], 'test_client_id');
     });
 
-    test('adds headers for Twitch OAuth requests', () {
+    test('preserves the token explicitly passed to Twitch OAuth validation', () {
       final options = RequestOptions(
         path: 'https://id.twitch.tv/oauth2/validate',
+        headers: {'Authorization': 'Bearer newly_authorized_user_token'},
       );
 
       final handler = RequestInterceptorHandler();
       interceptor.onRequest(options, handler);
 
-      expect(options.headers['Authorization'], 'Bearer test_token');
-      expect(options.headers['Client-Id'], 'test_client_id');
+      expect(
+        options.headers['Authorization'],
+        'Bearer newly_authorized_user_token',
+      );
+      expect(options.headers.containsKey('Client-Id'), isFalse);
     });
 
     test('does not add headers for BTTV API requests', () {

@@ -10,6 +10,7 @@ void main() {
       classicSwapEnabled: true,
       preserveQuality: false,
       stripOnFailure: false,
+      vodMode: true,
     );
 
     expect(proxy.enabled, isFalse);
@@ -17,6 +18,7 @@ void main() {
     expect(proxy.classicSwapEnabled, isTrue);
     expect(proxy.preserveQuality, isFalse);
     expect(proxy.stripOnFailure, isFalse);
+    expect(proxy.vodMode, isTrue);
 
     // Restore singleton defaults for other tests or subsequent playback.
     proxy.configure(
@@ -25,6 +27,7 @@ void main() {
       classicSwapEnabled: true,
       preserveQuality: true,
       stripOnFailure: true,
+      vodMode: false,
     );
   });
 

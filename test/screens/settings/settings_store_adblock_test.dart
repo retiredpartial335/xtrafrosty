@@ -6,12 +6,14 @@ void main() {
     final settings = SettingsStore.fromJson({});
 
     expect(settings.adBlockEnabled, isTrue);
+    expect(settings.adBlockVodMode, isFalse);
     expect(settings.adBlockSwapPlus, isTrue);
     expect(settings.adBlockClassicSwap, isTrue);
     expect(settings.adBlockPreserveQuality, isTrue);
     expect(settings.adBlockStripOnFailure, isTrue);
 
     settings.adBlockEnabled = false;
+    settings.adBlockVodMode = true;
     settings.adBlockSwapPlus = false;
     settings.adBlockClassicSwap = true;
     settings.adBlockPreserveQuality = false;
@@ -19,6 +21,7 @@ void main() {
 
     final restored = SettingsStore.fromJson(settings.toJson());
     expect(restored.adBlockEnabled, isFalse);
+    expect(restored.adBlockVodMode, isTrue);
     expect(restored.adBlockSwapPlus, isFalse);
     expect(restored.adBlockClassicSwap, isTrue);
     expect(restored.adBlockPreserveQuality, isFalse);

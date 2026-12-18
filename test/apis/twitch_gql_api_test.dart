@@ -70,4 +70,29 @@ void main() {
       await api.executeQuery(body: body, authToken: '');
     });
   });
+
+  test('reads public live stream metadata for VOD ad blocking', () async {
+    adapter.onPost(
+      'https://gql.twitch.tv/gql',
+      (server) {
+        expect(server.requestOptions.headers['Client-ID'], twitchGqlClientId);
+        expect(server.requestOptions.headers.containsKey('Authorization'), isFalse);
+        server.reply(200, {
+          'data': {
+            'user': {
+              'stream': {
+                'id': '123456789',
+                'createdAt': '2026-12-18T10:00:00Z',
+              },
+            },
+          },
+        });
+      },
+    );
+
+    final metadata = await api.getLiveStreamMetadata(login: 'example');
+
+    expect(metadata?.id, '123456789');
+    expect(metadata?.createdAt, '2026-12-18T10:00:00Z');
+  });
 }

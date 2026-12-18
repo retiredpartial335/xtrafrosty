@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:xtrafrosty/screens/onboarding/login_webview.dart';
 import 'package:xtrafrosty/screens/onboarding/onboarding_scaffold.dart';
 import 'package:xtrafrosty/screens/onboarding/onboarding_setup.dart';
+import 'package:xtrafrosty/screens/onboarding/twitch_device_login.dart';
 import 'package:simple_icons/simple_icons.dart';
 
 class OnboardingLogin extends StatelessWidget {
@@ -18,7 +18,7 @@ class OnboardingLogin extends StatelessWidget {
       buttonText: 'Connect with Twitch',
       buttonIcon: const Icon(SimpleIcons.twitch),
       skipRoute: const OnboardingSetup(),
-      route: LoginWebView(routeAfter: const OnboardingSetup()),
+      route: TwitchDeviceLogin(routeAfter: const OnboardingSetup()),
     );
   }
 }

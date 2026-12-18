@@ -28,6 +28,9 @@ abstract class AuthBase with Store {
 
   /// The shared_preferences key for the user token.
   static const _userTokenKey = 'user_token';
+  static const _userTokenClientIdKey = 'user_token_client_id';
+  static const _userRefreshTokenKey = 'user_refresh_token';
+  static const _defaultTokenClientIdKey = 'default_token_client_id';
 
   /// The secure storage key for the GQL web cookie token.
   static const _gqlTokenKey = 'gql_token';
@@ -57,6 +60,9 @@ abstract class AuthBase with Store {
   @readonly
   String? _token;
 
+  String? _tokenClientId;
+  String? _refreshToken;
+
   /// Web cookie token extracted from the login WebView for GQL ad-free playback.
   @readonly
   String? _gqlToken;
@@ -83,8 +89,9 @@ abstract class AuthBase with Store {
   /// Authentication headers for Twitch API requests.
   @computed
   Map<String, String> get headersTwitch => {
-    'Authorization': 'Bearer $_token',
-    'Client-Id': clientId,
+    if (_token != null && _token!.isNotEmpty)
+      'Authorization': 'Bearer $_token',
+    'Client-Id': _tokenClientId ?? clientId,
   };
 
   /// Error flag that will be non-null and contain an error message if login failed.
@@ -271,6 +278,7 @@ abstract class AuthBase with Store {
     if (currentId != null && currentId == _moderatorOptInUserId) {
       return true;
     }
+
     // After logout, still request mod scopes for the same opted-in account.
     if (currentId == null &&
         _lastUserId != null &&
@@ -279,6 +287,10 @@ abstract class AuthBase with Store {
     }
     return false;
   }
+
+  String get deviceLoginScopeQuery => twitchDeviceLoginScopes;
+
+  String get deviceLoginClientId => twitchDeviceLoginClientId;
 
   Future<void> _extractGqlToken() async {
     try {
@@ -331,30 +343,57 @@ abstract class AuthBase with Store {
         _storage.read(key: _moderatorOptInUserIdKey),
         _storage.read(key: _lastUserIdKey),
         _storage.read(key: _userTokenKey),
+        _storage.read(key: _userTokenClientIdKey),
+        _storage.read(key: _userRefreshTokenKey),
         _storage.read(key: _gqlTokenKey),
       ]);
       _moderatorOptInUserId = stored[0];
       _lastUserId = stored[1];
       _token = stored[2];
-      _gqlToken = stored[3];
+      _tokenClientId = stored[3];
+      _refreshToken = stored[4];
+      _gqlToken = stored[5];
 
       // If the token does not exist, get the default token.
       // Otherwise, log in.
       if (_token == null) {
-        // Retrieve the currently stored default token if it exists.
+        _tokenClientId = null;
         _token = await _storage.read(key: _defaultTokenKey);
-        // If the token does not exist or is invalid, get a new token and store it.
-        if (_token == null ||
-            await twitchApi.validateToken(token: _token!) == null) {
+        if (_token != null) {
+          _tokenClientId =
+              await _storage.read(key: _defaultTokenClientIdKey) ?? clientId;
+          try {
+            final info = await twitchApi.validateToken(token: _token!);
+            if (info == null) {
+              _token = null;
+              await _storage.delete(key: _defaultTokenKey);
+              await _storage.delete(key: _defaultTokenClientIdKey);
+            } else {
+              _tokenClientId = info.clientId ?? _tokenClientId;
+            }
+          } on ApiException catch (e) {
+            debugPrint('Default token validation failed: $e');
+          }
+        }
+        if (_token == null && clientId.isNotEmpty && secret.isNotEmpty) {
           _token = await twitchApi.getDefaultToken();
+          _tokenClientId = clientId;
           await _storage.write(key: _defaultTokenKey, value: _token);
+          await _storage.write(
+            key: _defaultTokenClientIdKey,
+            value: clientId,
+          );
+        }
+        if (_token == null) {
+          _tokenClientId = null;
         }
         _setGrantedScopes(const []);
+        _isLoggedIn = false;
       } else {
         // Validate the existing token. If it fails, start reconnect loop.
         final TwitchTokenInfo info;
         try {
-          final validated = await twitchApi.validateToken(token: _token!);
+          final validated = await _validateOrRefreshUserToken(_token!);
           if (validated == null) return await logout();
           info = validated;
         } on ApiException catch (e) {
@@ -366,6 +405,13 @@ abstract class AuthBase with Store {
         }
 
         _setGrantedScopes(info.scopes);
+        _tokenClientId = info.clientId ?? _tokenClientId ?? clientId;
+        if (_tokenClientId != null) {
+          await _storage.write(
+            key: _userTokenClientIdKey,
+            value: _tokenClientId,
+          );
+        }
 
         // Initialize the user store.
         await user.init();
@@ -391,18 +437,33 @@ abstract class AuthBase with Store {
 
   /// Logs in the user with the provided [token] and updates fields accordingly upon successful login.
   @action
-  Future<void> login({required String token}) async {
+  Future<void> login({required String token, String? refreshToken}) async {
     try {
       // Validate the custom token.
       final info = await twitchApi.validateToken(token: token);
-      if (info == null) return;
+      if (info == null || info.userId == null) {
+        _error = 'Twitch did not return a valid user token';
+        return;
+      }
       _setGrantedScopes(info.scopes);
 
       // Replace the current default token with the new custom token.
       _token = token;
+      _tokenClientId = info.clientId ?? clientId;
+      if (refreshToken != null) {
+        _refreshToken = refreshToken;
+        await _storage.write(key: _userRefreshTokenKey, value: refreshToken);
+      } else {
+        _refreshToken = null;
+        await _storage.delete(key: _userRefreshTokenKey);
+      }
 
       // Store the user token.
       await _storage.write(key: _userTokenKey, value: token);
+      await _storage.write(
+        key: _userTokenClientIdKey,
+        value: _tokenClientId,
+      );
 
       // Initialize the user with the new token.
       await user.init();
@@ -419,9 +480,11 @@ abstract class AuthBase with Store {
         FirebaseCrashlytics.instance.setCustomKey('is_logged_in', true);
         FirebaseCrashlytics.instance.setUserIdentifier(user.details!.id);
         _stopReconnectLoop();
+        _error = null;
       }
     } catch (e) {
       debugPrint('Login failed due to $e');
+      _error = e.toString();
     }
   }
 
@@ -511,23 +574,44 @@ abstract class AuthBase with Store {
 
       // Delete the existing user token and GQL token.
       await _storage.delete(key: _userTokenKey);
+      await _storage.delete(key: _userTokenClientIdKey);
+      await _storage.delete(key: _userRefreshTokenKey);
       await _storage.delete(key: _gqlTokenKey);
       _token = null;
+      _tokenClientId = null;
+      _refreshToken = null;
       _gqlToken = null;
       _setGrantedScopes(const []);
 
       // Clear the user info.
       user.dispose();
+      _isLoggedIn = false;
 
       // If the default token already exists, set it.
       _token = await _storage.read(key: _defaultTokenKey);
-
-      // If the default token does not already exist or it's invalid, get the new default token and store it.
-      if (_token == null ||
-          await twitchApi.validateToken(token: _token!) == null) {
-        _token = await twitchApi.getDefaultToken();
-        await _storage.write(key: _defaultTokenKey, value: _token);
+      if (_token != null) {
+        _tokenClientId =
+            await _storage.read(key: _defaultTokenClientIdKey) ?? clientId;
+        try {
+          final info = await twitchApi.validateToken(token: _token!);
+          if (info == null) {
+            _token = null;
+            await _storage.delete(key: _defaultTokenKey);
+            await _storage.delete(key: _defaultTokenClientIdKey);
+          } else {
+            _tokenClientId = info.clientId ?? _tokenClientId;
+          }
+        } on ApiException catch (e) {
+          debugPrint('Default token validation failed during logout: $e');
+        }
       }
+      if (_token == null && clientId.isNotEmpty && secret.isNotEmpty) {
+        _token = await twitchApi.getDefaultToken();
+        _tokenClientId = clientId;
+        await _storage.write(key: _defaultTokenKey, value: _token);
+        await _storage.write(key: _defaultTokenClientIdKey, value: clientId);
+      }
+      if (_token == null) _tokenClientId = null;
 
       // Set the login status to logged out.
       _isLoggedIn = false;
@@ -536,6 +620,7 @@ abstract class AuthBase with Store {
 
       debugPrint('Successfully logged out');
     } catch (e) {
+      _isLoggedIn = false;
       debugPrint(e.toString());
     }
   }
@@ -560,14 +645,18 @@ abstract class AuthBase with Store {
           return;
         }
 
-        final info = await twitchApi.validateToken(token: stored);
+        final info = await _validateOrRefreshUserToken(stored);
         if (info == null) {
           await logout();
           return;
         }
 
         // Token valid again — restore session.
-        _token = stored;
+        _tokenClientId = info.clientId ?? _tokenClientId ?? clientId;
+        await _storage.write(
+          key: _userTokenClientIdKey,
+          value: _tokenClientId,
+        );
         _setGrantedScopes(info.scopes);
         await user.init();
         if (user.details != null) {
@@ -576,12 +665,28 @@ abstract class AuthBase with Store {
           _error = null;
           _stopReconnectLoop();
         }
+
       } on ApiException catch (_) {
         // Continue trying
       } catch (e) {
         debugPrint('Reconnect loop error: $e');
       }
     });
+  }
+
+  Future<TwitchTokenInfo?> _validateOrRefreshUserToken(String token) async {
+    final info = await twitchApi.validateToken(token: token);
+    if (info != null || _refreshToken == null) return info;
+
+    final refreshed = await twitchApi.refreshUserToken(
+      refreshToken: _refreshToken!,
+      tokenClientId: _tokenClientId ?? clientId,
+    );
+    _token = refreshed.accessToken;
+    _refreshToken = refreshed.refreshToken ?? _refreshToken;
+    await _storage.write(key: _userTokenKey, value: _token);
+    await _storage.write(key: _userRefreshTokenKey, value: _refreshToken);
+    return twitchApi.validateToken(token: _token!);
   }
 
   void _stopReconnectLoop() {
