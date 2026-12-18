@@ -40,6 +40,8 @@ class TwitchGqlApi extends BaseApiClient {
   Future<PlaybackAccessToken> getPlaybackAccessToken({
     required String login,
     String? authToken,
+    String platform = 'web',
+    String playerType = 'site',
   }) async {
     final headers = <String, String>{
       'Client-ID': twitchGqlClientId,
@@ -52,8 +54,8 @@ class TwitchGqlApi extends BaseApiClient {
       'login': login,
       'isVod': false,
       'vodID': '',
-      'playerType': 'site',
-      'platform': 'web',
+      'playerType': playerType,
+      'platform': platform,
     };
 
     Future<JsonMap> query(Map<String, Object> body) =>
@@ -96,6 +98,7 @@ class TwitchGqlApi extends BaseApiClient {
   String buildHlsUrl({
     required String login,
     required PlaybackAccessToken token,
+    String platform = 'web',
   }) {
     final random = Random().nextInt(999999);
     final encodedToken = Uri.encodeComponent(token.value);
@@ -111,7 +114,7 @@ class TwitchGqlApi extends BaseApiClient {
         '&fast_bread=true'
         '&supported_codecs=av1,h265,h264'
         '&reassignments_supported=true'
-        '&platform=web'
+        '&platform=$platform'
         '&player_backend=mediaplayer'
         '&play_session_id=${_randomSessionId()}'
         '&playlist_include_framerate=true'

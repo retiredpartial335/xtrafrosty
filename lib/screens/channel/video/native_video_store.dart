@@ -18,6 +18,8 @@ import 'package:frosty/screens/channel/video/stream_info_poller.dart';
 import 'package:frosty/screens/channel/video/video_timing_constants.dart';
 import 'package:frosty/screens/settings/stores/auth_store.dart';
 import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:frosty/services/adblock/ad_block_proxy.dart';
+import 'package:frosty/services/adblock/adblock_config.dart';
 import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_pip_mode/simple_pip.dart';
@@ -404,7 +406,32 @@ abstract class NativeVideoStoreBase
     runInAction(
       () => _restrictedStreamQualities = token.restrictedQualities,
     );
-    final hlsUrl = twitchGqlApi.buildHlsUrl(login: userLogin, token: token);
+    var hlsUrl = twitchGqlApi.buildHlsUrl(login: userLogin, token: token);
+
+    if (kAdBlockEnabled) {
+      try {
+        hlsUrl = await AdBlockProxy.instance.register(
+          login: userLogin,
+          usherUrl: hlsUrl,
+          headers: TwitchGqlApi.playbackHttpHeaders,
+          backupUrlBuilder: (login, platform, playerType) async {
+            final backupToken = await twitchGqlApi.getPlaybackAccessToken(
+              login: login,
+              platform: platform,
+              playerType: playerType,
+            );
+            return twitchGqlApi.buildHlsUrl(
+              login: login,
+              token: backupToken,
+              platform: platform,
+            );
+          },
+        );
+      } catch (e) {
+        // If the proxy can't start, play the stream directly (ads and all).
+        debugPrint('NativeVideoStore: ad block proxy unavailable: $e');
+      }
+    }
 
     await _controller!.loadUrl(
       url: hlsUrl,
