@@ -30,12 +30,22 @@ void main() {
       baseUrl: 'https://api.twitch.tv',
       path: '/helix/users',
     );
-    UnauthorizedInterceptor(authStore).onError(
-      DioException(
-        requestOptions: requestOptions,
-        response: Response(requestOptions: requestOptions, statusCode: 401),
+    final error = DioException(
+      requestOptions: requestOptions,
+      response: Response(requestOptions: requestOptions, statusCode: 401),
+    );
+    final handler = ErrorInterceptorHandler();
+    UnauthorizedInterceptor(authStore).onError(error, handler);
+
+    await expectLater(
+      handler.future,
+      throwsA(
+        isA<InterceptorState<DioException>>().having(
+          (state) => state.type,
+          'type',
+          InterceptorResultType.reject,
+        ),
       ),
-      ErrorInterceptorHandler(),
     );
 
     await tester.pumpAndSettle();
@@ -67,12 +77,22 @@ void main() {
       baseUrl: 'https://api.twitch.tv',
       path: '/helix/streams',
     );
-    UnauthorizedInterceptor(authStore).onError(
-      DioException(
-        requestOptions: requestOptions,
-        response: Response(requestOptions: requestOptions, statusCode: 401),
+    final error = DioException(
+      requestOptions: requestOptions,
+      response: Response(requestOptions: requestOptions, statusCode: 401),
+    );
+    final handler = ErrorInterceptorHandler();
+    UnauthorizedInterceptor(authStore).onError(error, handler);
+
+    await expectLater(
+      handler.future,
+      throwsA(
+        isA<InterceptorState<DioException>>().having(
+          (state) => state.type,
+          'type',
+          InterceptorResultType.reject,
+        ),
       ),
-      ErrorInterceptorHandler(),
     );
 
     await tester.pumpAndSettle();
