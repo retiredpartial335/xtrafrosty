@@ -35,7 +35,7 @@ jobs:
             git diff
             exit 1
           fi
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --release
         env:

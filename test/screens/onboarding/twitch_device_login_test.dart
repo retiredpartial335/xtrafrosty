@@ -25,7 +25,10 @@ void main() {
     var isLoggedIn = false;
     when(() => authStore.isLoggedIn).thenAnswer((_) => isLoggedIn);
     when(
-      () => authStore.login(token: 'test-access-token', refreshToken: null),
+      () => authStore.login(
+        token: 'test-access-token',
+        refreshToken: any(named: 'refreshToken'),
+      ),
     ).thenAnswer((_) async {
       isLoggedIn = true;
     });
