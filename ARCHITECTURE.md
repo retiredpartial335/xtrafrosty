@@ -1,22 +1,28 @@
 # Architecture
 
-The Flutter app is organized by feature. `lib/screens/` contains screen
-widgets and feature-local MobX stores; `lib/stores/` is reserved for shared
-global state. `lib/models/` holds API and UI data models, while `lib/utils/`
-contains shared helpers. `lib/widgets/` contains reusable UI.
+Purpose: map source areas and point to their canonical feature documentation.
 
-`lib/apis/` contains clients built on `BaseApiClient`. `TwitchApi` handles
-Helix, while `TwitchGqlApi` handles Twitch playback GQL; third-party emote
-clients are separate API clients. `main.dart` creates the shared Dio client,
-API clients, stores, and providers.
+## Source map
 
-Authentication lives in
-`lib/screens/settings/stores/auth_store.dart`. The auth interceptor adds
-Helix credentials, while the unauthorized interceptor handles API auth errors.
-The WebView login token and Twitch web-session cookie used by playback are
-stored and consumed separately.
+- `lib/apis/`: clients built on `BaseApiClient`; `TwitchApi` is Helix and
+  `TwitchGqlApi` serves playback GQL.
+- `lib/models/`: API and UI models.
+- `lib/screens/{feature}/`: screens and feature-local MobX stores.
+- `lib/stores/`: global state, including `GlobalAssetsStore`.
+- `lib/services/`: shared services, including `lib/services/adblock/`.
+- `lib/utils/` and `lib/widgets/`: shared helpers and reusable UI.
+- `test/`: mirrors `lib/`.
 
-Live ad recovery lives under `lib/services/adblock/`; the feature settings are
-in `lib/screens/settings/` and persisted as part of `SettingsStore`. The
-native video store integrates playback with the loopback HLS proxy. VOD
-resolution is in progress.
+`lib/main.dart` creates the shared Dio client, API clients, stores, and
+providers.
+
+## Authentication and playback
+
+- Auth: `lib/screens/settings/stores/auth_store.dart`; see
+  [`AUTH.md`](AUTH.md).
+- Helix request auth: `lib/apis/twitch_auth_interceptor.dart`.
+- Unauthorized handling: `lib/apis/unauthorized_interceptor.dart`.
+- Native video integration: `lib/screens/channel/video/native_video_store.dart`.
+- Live HLS proxy: `lib/services/adblock/ad_block_proxy.dart`; details and
+  current status are in [`docs/ADBLOCK.md`](docs/ADBLOCK.md).
+- VOD resolver: `lib/services/adblock/ad_block_vod.dart` — **in progress**.

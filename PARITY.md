@@ -1,16 +1,19 @@
-# Feature parity
+# Parity status
 
-Status is based on checked-in sources, with current working-tree implementation changes treated as in progress rather than verified.
+Purpose: summarize verified baseline and explicitly unverified work.
 
-| Area | Status | Notes |
+Statuses describe checked-in behavior; active implementation changes remain
+unverified. “Done” does not guarantee Twitch's internal endpoints remain live.
+
+| Area | Status | Basis |
 | --- | --- | --- |
-| Twitch account login | Partial | WebView OAuth is present; device-code login is in progress. |
-| Public browsing without a Twitch account | Partial | Playback GQL can be unauthenticated, but the Helix app-token flow remains. |
-| Live playback ad recovery | Partial | Local HLS proxy modes are present; Twitch playback interfaces can change. |
-| VOD ad resolver | Partial | In progress; not yet claimed as working. |
-| XtraPlus feature parity | Partial | Not a complete port; parity work is in progress. |
-| External proxy fallback | Unsupported | No checked-in support is documented here. |
+| WebView OAuth | Done | `AuthStore`; see [`AUTH.md`](AUTH.md). |
+| Device-code login | In progress | Unverified; adoption is TBD. |
+| Guest browsing | Partial | Playback GQL is anonymous; Helix still uses an app token. |
+| Live HLS ad recovery | Partial | Proxy exists; Twitch interfaces are unstable. |
+| VOD ad resolver | In progress | `lib/services/adblock/ad_block_vod.dart`. |
+| XtraPlus parity | In progress | Incomplete; remaining scope is TBD. |
+| External proxy fallback | Unsupported | Absent from the checked-in baseline. |
 
-Reference: [XtraPlus](https://github.com/razeNFR/XtraPlus/), public latest reference commit
-[6806a1c](https://github.com/razeNFR/XtraPlus/commit/6806a1cf7e990ba9bacce128115cd85aad1fab23).
-This is an inspiration/reference link; no upstream source code is reproduced here.
+See [`docs/ADBLOCK.md`](docs/ADBLOCK.md) for modes and
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for upstream references.

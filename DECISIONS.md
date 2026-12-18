@@ -1,8 +1,32 @@
 # Decisions
 
+Purpose: dated rationale for current authentication and playback choices.
+
 ## 2026-12-18
 
-- **Use the build-supplied public Client ID for Helix and user OAuth for now.** `CLIENT_ID` is a client identifier, not a secret. The existing app still has Helix paths that use the client-credentials flow; anonymous API migration is incomplete. Do not put credential values in source or documentation.
-- **Keep Twitch WebView login as the current user sign-in flow.** `AuthStore` uses Twitch's OAuth authorization page and handles the redirect token. A device-code flow is not implemented or verified; its status remains in progress.
-- **Keep live ad recovery in ordered modes.** Try the quality-preserving Swap+ phase, then the broader classic Swap/VAFT candidates, then optional playlist cleanup. These rely on Twitch's undocumented playback interfaces and may need adjustment.
-- **Treat VOD ad resolution and broader XtraPlus parity as in progress.** Do not describe them as supported until implementation and verification are complete.
+### Public Client ID
+
+- **Status:** Current interim choice.
+- **Choice:** Keep build-supplied `CLIENT_ID` for Helix and WebView OAuth.
+- **Why:** Existing Helix paths still need the client-credentials flow while
+  anonymous API migration is incomplete. A Client ID is public, not a secret.
+- **See:** [`AUTH.md`](AUTH.md); secret-handling risks remain documented there.
+
+### Login flow
+
+- **Status:** WebView flow current; device-code flow in progress.
+- **Choice:** Keep the existing Twitch WebView OAuth flow.
+- **Why:** `AuthStore` implements its redirect-token handling; device-code login
+  is not implemented or verified. Device-code adoption is **TBD**.
+- **See:** [`AUTH.md`](AUTH.md).
+
+### Ad recovery and parity
+
+- **Status:** Live HLS recovery is partial; VOD resolution and XtraPlus parity
+  are in progress.
+- **Choice:** Retain the checked-in Swap+ → classic Swap/VAFT → optional
+  playlist-cleanup sequence. Do not claim VOD or full parity.
+- **Why:** Twitch playback endpoints and markers are internal and can change.
+- **See:** [`docs/ADBLOCK.md`](docs/ADBLOCK.md),
+  [`PARITY.md`](PARITY.md), and upstream references in
+  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

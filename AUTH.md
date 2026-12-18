@@ -1,18 +1,38 @@
 # Authentication
 
-## Current flow
+Purpose: document Client IDs, login, token storage, and rotation.
 
-- `CLIENT_ID` is supplied at build time and is used by Helix requests and the Twitch WebView OAuth login.
-- The app also has a separate Twitch web-player Client ID in `lib/constants.dart` for playback GQL. It is not the Helix Client ID.
-- The WebView requests a user access token, captures it from Twitch's redirect, and `AuthStore` validates it before marking the user logged in.
-- `AuthStore` stores the user token, default app token, and GQL web-session token separately with `FlutterSecureStorage`. The GQL cookie is not a Helix bearer token.
-- On startup, the stored user token is validated. The default app token is validated and reacquired through the app-token flow when absent or invalid. User-token validation does not use a stored refresh token; transient validation errors enter a bounded reconnect loop.
-- Logout removes the user token and GQL web-session token, then restores or reacquires the default app token.
+## Client IDs and current status
 
-## Client ID changes
+- `lib/constants.dart`: `clientId` reads build-time `CLIENT_ID` for Helix and
+  Twitch WebView OAuth. `twitchGqlClientId` is a separate web-player ID for
+  playback GQL; it is not the Helix ID.
+- `lib/constants.dart`: `secret` reads build-time `SECRET` for the
+  client-credentials flow. A distributed app cannot keep this value secret.
+- **Status:** Helix still uses the app-token flow; migration to anonymous
+  public data is incomplete. Device-code login is in progress, not supported.
 
-`CLIENT_ID` is a public identifier, not a credential. To change it, update the value supplied to local and release builds and confirm the Twitch OAuth app configuration still matches. Rebuild and validate login and Helix requests. Changing a Client ID does not rotate or protect a client secret.
+## Login and storage
 
-The current app also defines `SECRET` as a build-time value for the client-credentials flow. Never place its value, any access token, or any web cookie in documentation or source control. Build-time injection into a distributed app does not make a secret confidential; removing that dependency requires completing the anonymous/public API migration.
+1. `lib/screens/settings/stores/auth_store.dart` opens Twitch OAuth in a
+   WebView and captures the user token from the redirect.
+2. `AuthStore` validates the token and stores the user token, default app
+   token, and GQL web-session token separately with `FlutterSecureStorage`.
+3. The GQL cookie is distinct from the Helix `Bearer` token. Do not use the
+   Helix token for GQL/Usher playback.
+4. Startup validates stored tokens. An absent/invalid default app token is
+   reacquired through client credentials. No user refresh token is stored;
+   transient validation failures enter a bounded reconnect loop.
+5. Logout deletes the user and GQL tokens, then restores or reacquires the
+   default app token.
 
-Device-code login is not verified in the checked-in implementation and remains in progress. Do not assume it is available.
+## Changing the Helix Client ID
+
+`CLIENT_ID` is a public identifier, not a credential. Update the local build
+input and the `CLIENT_ID` value referenced by
+`.github/workflows/gh-release.yml`, `.github/workflows/release-dryrun.yml`, and
+`.github/workflows/store-release.yml`. Confirm Twitch OAuth app configuration,
+then rebuild and test login and Helix calls. Never put the value in docs.
+
+Changing the ID does not secure or rotate `SECRET`. Removing that dependency
+requires completing the anonymous API migration. Secret migration plan: TBD.

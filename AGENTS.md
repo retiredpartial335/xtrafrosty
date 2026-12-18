@@ -1,52 +1,60 @@
 # AGENTS.md
 
-Flutter Twitch client for iOS and Android. MobX with `build_runner`. The landing page is `web/` (own `AGENTS.md`). Flutter is pinned in `pubspec.yaml` `environment.flutter` — bump that one field; CI reads it via `flutter-version-file`.
+Purpose: project commands, layout, and repository-specific contributor rules.
 
 ## Commands
 
-```bash
+```sh
 flutter pub get
-flutter run --dart-define-from-file=.env   # local; .env is gitignored
-flutter run --dart-define=CLIENT_ID=ID --dart-define=SECRET=SECRET
+flutter run --dart-define-from-file=.env
 flutter analyze
 flutter test
 flutter test test/path/to/file.dart
-dart run build_runner build   # after MobX / @JsonSerializable changes
+dart run build_runner build
 ```
 
-`--delete-conflicting-outputs` is ignored as of build_runner 2.15. Don't add it.
+`.env` is gitignored. Never put secrets, OAuth tokens, cookies, or credentials
+in tracked files, logs, screenshots, or fixtures. Build-time injection does
+not make a distributed secret confidential. `build_runner` runs after MobX or
+`@JsonSerializable` changes; do not pass `--delete-conflicting-outputs`.
 
-## Layout
+## Layout and conventions
 
-- `lib/apis/` — API clients extend `BaseApiClient`
-- `lib/models/` — data models; `@JsonSerializable` ones commit `.g.dart`
-- `lib/screens/{feature}/` — screens; feature stores in co-located `stores/`
-- `lib/stores/` — global stores only (`global_assets_store.dart`)
-- `test/` mirrors `lib/`; shared fixtures in `test/fixtures/`
+- `lib/apis/`: API clients extend `BaseApiClient`.
+- `lib/models/`: data models; commit generated `.g.dart` files, never edit them.
+- `lib/screens/{feature}/`: feature screens and co-located stores.
+- `lib/stores/`: global stores only; see `lib/stores/global_assets_store.dart`.
+- `test/`: mirrors `lib/`; shared fixtures live in `test/fixtures/`.
+- Keep stores feature-local; `lib/screens/settings/stores/auth_store.dart` is
+  the MobX reference. Extract state/actions when that keeps widgets rendering.
+- Changed logic ships with tests. Use `http_mock_adapter` (`DioAdapter`) with
+  full URLs for HTTP tests; otherwise use `mocktail`.
 
-Don't add top-level store files or standalone API classes. Canonical MobX store: `lib/screens/settings/stores/auth_store.dart`. Extract state, reactions, and actions into stores when it keeps widgets on rendering.
+## Constraints
 
-New or changed logic (stores, API clients, parsing, utils) ships with tests; extend existing tests when touching tested code. Pure UI or config may skip. HTTP: `http_mock_adapter` (`DioAdapter`) with full URLs. Otherwise `mocktail`.
-
-## Gotchas
-
-- Commit regenerated `.g.dart` files. Never edit them. CI fails the PR if they're stale.
-- `main.dart` secure-storage `deleteAll()` looks redundant; it handles Android/iOS storage surviving uninstall. Don't remove it.
-- `flutter_secure_storage` stays on v9 (v10 shipped in 5.0.0 and was reverted in 5.0.1 over an Android 14 startup freeze). That also holds `package_info_plus` v9 and `device_info_plus` v12 (win32). Don't jump them in a drive-by upgrade.
-- Git-pinned forks in `pubspec.yaml` (`extended_text_field`, `better_native_video_player`, `simple_pip_mode`) carry patches. Don't swap them back to pub.dev.
-- `android/gradle.properties`: keep `android.builtInKotlin=false` and `android.newDsl=false` so plugins that still apply KGP build on AGP 9.
-- `ios/Runner/AppDelegate.swift` is customized (`CookieExtractorPlugin` + `FlutterImplicitEngineDelegate`). Flutter will not auto-migrate UIScene; don't replace the delegate with the template.
-- `android/.../MainActivity.kt` extends `PipCallbackHelperActivityWrapper` and registers `CookieExtractorPlugin` by hand. Don't revert it to `FlutterActivity`.
-- Helix OAuth (`Bearer`) and the Twitch web GQL cookie are different tokens. Native playback uses the cookie; don't send the Helix token to GQL/Usher.
-- `syncedChatDelay` is runtime-only (`includeFromJson/toJson: false`). Don't persist it with the other settings.
-- Don't remove the `ALLOW_DEBUG_SIGNED_RELEASE` branch in `android/app/build.gradle.kts`. Real releases must still fail if `key.properties` is missing.
-- Never commit client secrets, OAuth tokens, web-session cookies, or user credentials. Build-time injection does not make a distributed secret confidential.
+- Flutter is pinned in `pubspec.yaml` under `environment.flutter`; CI reads it
+  with `flutter-version-file`. Change that field only.
+- Keep `flutter_secure_storage` v9, `package_info_plus` v9,
+  `device_info_plus` v12, and the Git-pinned forks in `pubspec.yaml`.
+- Keep `android.builtInKotlin=false` and `android.newDsl=false` in
+  `android/gradle.properties`.
+- Preserve the custom delegates in `ios/Runner/AppDelegate.swift` and
+  `android/app/src/main/kotlin/.../MainActivity.kt`.
+- Preserve the `ALLOW_DEBUG_SIGNED_RELEASE` branch in
+  `android/app/build.gradle.kts`.
+- Keep Helix `Bearer` tokens separate from Twitch web GQL cookies; playback
+  uses the cookie, not the Helix token.
+- `syncedChatDelay` is runtime-only; do not persist it.
+- Keep `main.dart` secure-storage `deleteAll()`: it handles storage surviving
+  uninstall on Android and iOS.
 
 ## Before finishing
 
-- Run `flutter analyze` and `flutter test` after code changes. If either cannot run or fails, report the gap and its reason; do not claim the change is fully verified.
-- Keep user tokens and other credentials out of docs, logs, screenshots, and test fixtures.
+Run `flutter analyze` and `flutter test` after code changes. If either fails
+or cannot run, report the gap and reason; do not claim full verification.
+Pure documentation changes do not require Flutter validation.
 
 ## Releases
 
-When cutting a store or GitHub release, read `docs/release.md` and follow it. That playbook is repo-local, not a global skill. `assets/release-notes.md` keeps about three consecutive versions; drop from the oldest end, never skip.
+Follow [`docs/release.md`](docs/release.md). Keep about three consecutive
+versions in `assets/release-notes.md`, dropping only from the oldest end.
