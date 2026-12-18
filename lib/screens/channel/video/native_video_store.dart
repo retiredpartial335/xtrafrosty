@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:better_native_video_player/better_native_video_player.dart';
-import 'package:dio/dio.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

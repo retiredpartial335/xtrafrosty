@@ -524,7 +524,7 @@ class AdBlockProxy {
     );
     response.headers.set('Cache-Control', 'no-cache');
     response.write(body);
-    await response.close();
+    response.close();
   }
 
   void _startVodMasterUpgrade(_Session session) {
