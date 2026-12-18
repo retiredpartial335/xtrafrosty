@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:frosty/services/shared_timer_service.dart';
+import 'package:xtrafrosty/services/shared_timer_service.dart';
 
 /// A widget that displays a timer representing the time since the given start time.
 /// Uses a shared timer service to keep all uptime displays synchronized.

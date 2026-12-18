@@ -1,5 +1,3 @@
-/// Master switch for the built-in ad blocker.
-///
-/// TODO: replace with a real toggle in SettingsStore (needs
-/// `dart run build_runner build` to regenerate the MobX code).
+/// Default value for the built-in Twitch ad blocker. Runtime preferences
+/// are persisted alongside the app's other video settings.
 const bool kAdBlockEnabled = true;

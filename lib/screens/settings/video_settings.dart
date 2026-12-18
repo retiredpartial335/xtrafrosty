@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/screens/settings/widgets/settings_list_switch.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/widgets/section_header.dart';
-import 'package:frosty/widgets/settings_page_layout.dart';
+import 'package:xtrafrosty/screens/settings/ad_block_settings.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_list_switch.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/widgets/section_header.dart';
+import 'package:xtrafrosty/widgets/settings_page_layout.dart';
 
 class VideoSettings extends StatelessWidget {
   final SettingsStore settingsStore;
@@ -51,6 +52,8 @@ class VideoSettings extends StatelessWidget {
               onChanged: (newValue) =>
                   settingsStore.useTextureRendering = newValue,
             ),
+          const SectionHeader('Ad blocking'),
+          AdBlockSettings(settingsStore: settingsStore),
           const SectionHeader('Overlay'),
           SettingsListSwitch(
             title: 'Use custom video overlay',

@@ -2,16 +2,16 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/stream.dart';
-import 'package:frosty/screens/channel/channel.dart';
-import 'package:frosty/screens/channel/video/stream_info_bar.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
-import 'package:frosty/widgets/frosty_cached_network_image.dart';
-import 'package:frosty/widgets/skeleton_loader.dart';
-import 'package:frosty/widgets/user_actions_modal.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/stream.dart';
+import 'package:xtrafrosty/screens/channel/channel.dart';
+import 'package:xtrafrosty/screens/channel/video/stream_info_bar.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/utils/modal_bottom_sheet.dart';
+import 'package:xtrafrosty/widgets/frosty_cached_network_image.dart';
+import 'package:xtrafrosty/widgets/skeleton_loader.dart';
+import 'package:xtrafrosty/widgets/user_actions_modal.dart';
 import 'package:provider/provider.dart';
 
 class LargeStreamCard extends StatelessWidget {

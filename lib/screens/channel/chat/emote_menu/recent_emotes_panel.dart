@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/irc.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/widgets/alert_message.dart';
-import 'package:frosty/widgets/frosty_cached_network_image.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/irc.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/utils/context_extensions.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/widgets/frosty_cached_network_image.dart';
 import 'package:provider/provider.dart';
 
 class RecentEmotesPanel extends StatelessWidget {

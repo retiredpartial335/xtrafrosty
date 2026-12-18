@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/screens/channel/chat/stores/shared_chat_bubble_state.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/shared_chat_bubble_state.dart';
 
 void main() {
   late SharedChatBubbleState state;

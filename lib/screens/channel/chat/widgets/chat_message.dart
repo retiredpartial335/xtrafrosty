@@ -2,16 +2,16 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/irc.dart';
-import 'package:frosty/models/user.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
-import 'package:frosty/screens/channel/chat/widgets/chat_user_modal.dart';
-import 'package:frosty/screens/channel/chat/widgets/moderation_actions.dart';
-import 'package:frosty/screens/channel/chat/widgets/reply_thread.dart';
-import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/irc.dart';
+import 'package:xtrafrosty/models/user.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:xtrafrosty/screens/channel/chat/widgets/chat_user_modal.dart';
+import 'package:xtrafrosty/screens/channel/chat/widgets/moderation_actions.dart';
+import 'package:xtrafrosty/screens/channel/chat/widgets/reply_thread.dart';
+import 'package:xtrafrosty/utils/context_extensions.dart';
+import 'package:xtrafrosty/utils/modal_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 
 class ChatMessage extends StatelessWidget {

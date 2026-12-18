@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:frosty/screens/onboarding/onboarding_login.dart';
-import 'package:frosty/screens/onboarding/onboarding_scaffold.dart';
+import 'package:xtrafrosty/screens/onboarding/onboarding_login.dart';
+import 'package:xtrafrosty/screens/onboarding/onboarding_scaffold.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class OnboardingIntro extends StatelessWidget {
@@ -12,7 +12,7 @@ class OnboardingIntro extends StatelessWidget {
       future: PackageInfo.fromPlatform(),
       builder: (context, snapshot) {
         return OnboardingScaffold(
-          header: 'Frosty',
+          header: 'xtrafrosty',
           subtitle:
               'A mobile Twitch client with 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) support.',
           showLogo: true,

@@ -414,7 +414,7 @@ export default function Home() {
               emotes
             </h1>
             <p className='text-muted-foreground mx-auto max-w-md text-sm text-balance md:max-w-lg md:text-base'>
-              Frosty is a fast, open-source Twitch client for iOS and Android
+              xtrafrosty is a fast, open-source Twitch client for iOS and Android
               with native 7TV, BTTV, and FFZ support.
             </p>
           </motion.div>

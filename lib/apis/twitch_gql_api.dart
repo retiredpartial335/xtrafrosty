@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:frosty/apis/base_api_client.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/playback_access_token.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/playback_access_token.dart';
 
 /// Twitch GQL API client for fetching playback access tokens.
 ///
@@ -29,6 +29,32 @@ class TwitchGqlApi extends BaseApiClient {
     'Origin': 'https://player.twitch.tv',
   };
 
+  /// Executes a Twitch GQL request.
+  ///
+  /// This method deliberately does not use the app's Helix authentication
+  /// interceptor. With no [authToken], the request is anonymous and sends only
+  /// the Twitch web client ID plus browser-compatible headers. Supplying an
+  /// [authToken] opts into the web-session OAuth header.
+  ///
+  /// The GQL endpoint and web client ID are Twitch-internal interfaces, not a
+  /// stable public API. Callers should keep operation payloads and response
+  /// parsing isolated so they can be updated if Twitch changes them.
+  Future<JsonMap> executeQuery({
+    required Map<String, dynamic> body,
+    String? authToken,
+    Map<String, String> additionalHeaders = const {},
+  }) {
+    final headers = <String, String>{
+      'Client-ID': twitchGqlClientId,
+      'User-Agent': playbackUserAgent,
+      if (authToken != null && authToken.isNotEmpty)
+        'Authorization': 'OAuth $authToken',
+      ...additionalHeaders,
+    };
+
+    return post<JsonMap>('/gql', data: body, headers: headers);
+  }
+
   /// Fetches a playback access token for the given channel [login].
   ///
   /// When [authToken] is provided, the request is authenticated which may
@@ -43,12 +69,6 @@ class TwitchGqlApi extends BaseApiClient {
     String platform = 'web',
     String playerType = 'site',
   }) async {
-    final headers = <String, String>{
-      'Client-ID': twitchGqlClientId,
-      'User-Agent': playbackUserAgent,
-      if (authToken != null) 'Authorization': 'OAuth $authToken',
-    };
-
     final variables = {
       'isLive': true,
       'login': login,
@@ -58,8 +78,10 @@ class TwitchGqlApi extends BaseApiClient {
       'platform': platform,
     };
 
-    Future<JsonMap> query(Map<String, Object> body) =>
-        post<JsonMap>('/gql', data: body, headers: headers);
+    Future<JsonMap> query(Map<String, Object> body) => executeQuery(
+      body: body,
+      authToken: authToken,
+    );
 
     final response = await query({
       'operationName': 'PlaybackAccessToken',
@@ -85,7 +107,7 @@ class TwitchGqlApi extends BaseApiClient {
         await query({
           'operationName': 'PlaybackAccessToken_Template',
           'query':
-              'query PlaybackAccessToken_Template(\$login: String!, \$isLive: Boolean!, \$vodID: ID!, \$isVod: Boolean!, \$playerType: String!) { streamPlaybackAccessToken(channelName: \$login, params: {platform: "web", playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isLive) { value signature __typename } videoPlaybackAccessToken(id: \$vodID, params: {platform: "web", playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isVod) { value signature __typename } }',
+              'query PlaybackAccessToken_Template(\$login: String!, \$isLive: Boolean!, \$vodID: ID!, \$isVod: Boolean!, \$playerType: String!, \$platform: String!) { streamPlaybackAccessToken(channelName: \$login, params: {platform: \$platform, playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isLive) { value signature __typename } videoPlaybackAccessToken(id: \$vodID, params: {platform: \$platform, playerBackend: "mediaplayer", playerType: \$playerType}) @include(if: \$isVod) { value signature __typename } }',
           'variables': variables,
         }),
       );

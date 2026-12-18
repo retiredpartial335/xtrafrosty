@@ -1,5 +1,5 @@
 # Builds and releases frosty on the Google Play Store and Apple App Store through fastlane.
-name: Build and release Frosty
+name: Build and release xtrafrosty
 on:
   # Enable the option to manually run the workflow in the Actions tab.
   workflow_dispatch:
@@ -17,7 +17,7 @@ env:
   LANG: en_US.UTF-8
 jobs:
   android:
-    name: Build and release Frosty on Android
+    name: Build and release xtrafrosty on Android
     runs-on: ubuntu-latest
     environment: release-android
     env:
@@ -28,7 +28,7 @@ jobs:
       PLAY_STORE_CREDENTIALS: ${{ secrets.PLAY_STORE_CREDENTIALS }}
 
     steps:
-      - name: Checkout Frosty repo
+      - name: Checkout xtrafrosty repo
         uses: actions/checkout@v6
 
       # Install Ruby and install/cache dependencies with bundler in order to use fastlane.
@@ -72,7 +72,7 @@ jobs:
       - name: Deploy with fastlane
         run: cd android && bundle exec fastlane deploy
   ios:
-    name: Build and release Frosty on iOS
+    name: Build and release xtrafrosty on iOS
     runs-on: macos-latest
     environment: release-ios
     env:
@@ -82,7 +82,7 @@ jobs:
       MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
       MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
     steps:
-      - name: Checkout Frosty repo
+      - name: Checkout xtrafrosty repo
         uses: actions/checkout@v6
 
       # Always pick the newest production Xcode on the runner.

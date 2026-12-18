@@ -1,5 +1,5 @@
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/user.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/models/user.dart';
 import 'package:mobx/mobx.dart';
 
 part 'user_store.g.dart';
@@ -9,7 +9,7 @@ class UserStore = UserStoreBase with _$UserStore;
 abstract class UserStoreBase with Store {
   final TwitchApi twitchApi;
 
-  /// Whether the active auth token includes Frosty's moderator OAuth scopes.
+  /// Whether the active auth token includes xtrafrosty's moderator OAuth scopes.
   final bool Function() hasModeratorScopes;
 
   /// The current user's info.

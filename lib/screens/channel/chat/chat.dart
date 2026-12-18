@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/screens/channel/chat/emote_menu/emote_menu_panel.dart';
-import 'package:frosty/screens/channel/chat/emote_menu/recent_emotes_panel.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_tabs_store.dart';
-import 'package:frosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
-import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/widgets/frosty_page_view.dart';
-import 'package:frosty/widgets/frosty_scrollbar.dart';
+import 'package:xtrafrosty/screens/channel/chat/emote_menu/emote_menu_panel.dart';
+import 'package:xtrafrosty/screens/channel/chat/emote_menu/recent_emotes_panel.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_tabs_store.dart';
+import 'package:xtrafrosty/screens/channel/chat/widgets/chat_bottom_bar.dart';
+import 'package:xtrafrosty/screens/channel/chat/widgets/chat_message.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/utils/context_extensions.dart';
+import 'package:xtrafrosty/widgets/frosty_page_view.dart';
+import 'package:xtrafrosty/widgets/frosty_scrollbar.dart';
 
 /// ~2x default to keep richer message widgets (emotes, badges, replies) built
 /// ahead of fast scroll-back without holding the entire history.

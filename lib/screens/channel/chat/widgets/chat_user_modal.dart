@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
-import 'package:frosty/screens/channel/chat/widgets/chat_message.dart';
-import 'package:frosty/screens/channel/chat/widgets/moderation_actions.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
-import 'package:frosty/widgets/alert_message.dart';
-import 'package:frosty/widgets/frosty_scrollbar.dart';
-import 'package:frosty/widgets/profile_picture.dart';
-import 'package:frosty/widgets/user_actions_modal.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:xtrafrosty/screens/channel/chat/widgets/chat_message.dart';
+import 'package:xtrafrosty/screens/channel/chat/widgets/moderation_actions.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/utils/modal_bottom_sheet.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/widgets/frosty_scrollbar.dart';
+import 'package:xtrafrosty/widgets/profile_picture.dart';
+import 'package:xtrafrosty/widgets/user_actions_modal.dart';
 
 class ChatUserModal extends StatefulWidget {
   final ChatStore chatStore;

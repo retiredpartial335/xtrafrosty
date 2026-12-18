@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:frosty/apis/bttv_api.dart';
-import 'package:frosty/apis/ffz_api.dart';
-import 'package:frosty/apis/seventv_api.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/apis/twitch_gql_api.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/stores/global_assets_store.dart';
-import 'package:frosty/theme.dart';
+import 'package:xtrafrosty/apis/bttv_api.dart';
+import 'package:xtrafrosty/apis/ffz_api.dart';
+import 'package:xtrafrosty/apis/seventv_api.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/apis/twitch_gql_api.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/stores/global_assets_store.dart';
+import 'package:xtrafrosty/theme.dart';
 import 'package:provider/provider.dart';
 
 /// Static utility class for orientation-related operations

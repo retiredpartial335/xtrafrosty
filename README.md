@@ -1,4 +1,4 @@
-![Showcase of the Frosty app with screenshots in a masonry grid](https://github.com/tommyxchow/frosty/assets/54859075/09178dcc-2fd2-4618-8076-502719159424)
+![Showcase of the xtrafrosty app with screenshots in a masonry grid](https://github.com/tommyxchow/frosty/assets/54859075/09178dcc-2fd2-4618-8076-502719159424)
 
 <p>
   <a href="https://github.com/tommyxchow/frosty/actions/workflows/ci.yml">
@@ -98,7 +98,7 @@ For a more detailed overview, visit [frostyapp.io](https://www.frostyapp.io/).
 7. (Optional) Run `dart run scripts/get_twitch_token.dart` to quickly get a user auth token. Long-press the **Anonymous** account tile in the app to log in.
 
 > [!IMPORTANT]
-> Frosty uses [MobX](https://mobx.netlify.app/) for state management. Please refer to the documentation about code generation, otherwise your changes within MobX stores may not be applied.
+> xtrafrosty uses [MobX](https://mobx.netlify.app/) for state management. Please refer to the documentation about code generation, otherwise your changes within MobX stores may not be applied.
 
 ## Donate
 
@@ -107,8 +107,8 @@ If you appreciate my work and would like to donate/tip, you can through:
 - [GitHub Sponsors](https://github.com/sponsors/tommyxchow)
 - [Buy Me a Coffee](https://www.buymeacoffee.com/tommychow)
 
-Otherwise, downloading Frosty, leaving a review, or starring this repository is more than enough to show support. Thank you!
+Otherwise, downloading xtrafrosty, leaving a review, or starring this repository is more than enough to show support. Thank you!
 
 ## License
 
-Frosty is licensed under [AGPL-3.0-or-later](LICENSE).
+xtrafrosty is licensed under [AGPL-3.0-or-later](LICENSE).

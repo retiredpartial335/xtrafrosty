@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/apis/unauthorized_interceptor.dart';
+import 'package:xtrafrosty/apis/unauthorized_interceptor.dart';
 
 void main() {
   group('moderation path helpers', () {

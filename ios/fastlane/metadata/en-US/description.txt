@@ -1,6 +1,6 @@
 The better mobile Twitch chat experience.
 
-Frosty brings quality-of-life features and, most importantly, third-party emotes from 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) — popular extensions for Twitch used by millions.
+xtrafrosty brings quality-of-life features and, most importantly, third-party emotes from 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) — popular extensions for Twitch used by millions.
 
 Features:
 • Support for 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) emotes and badges

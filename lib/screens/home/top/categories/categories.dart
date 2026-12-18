@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/screens/home/stream_list/streams_list.dart';
-import 'package:frosty/screens/home/top/categories/categories_store.dart';
-import 'package:frosty/screens/home/top/categories/category_card.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/widgets/alert_message.dart';
-import 'package:frosty/widgets/frosty_scrollbar.dart';
-import 'package:frosty/widgets/skeleton_loader.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/screens/home/stream_list/streams_list.dart';
+import 'package:xtrafrosty/screens/home/top/categories/categories_store.dart';
+import 'package:xtrafrosty/screens/home/top/categories/category_card.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/widgets/frosty_scrollbar.dart';
+import 'package:xtrafrosty/widgets/skeleton_loader.dart';
 import 'package:provider/provider.dart';
 
 class Categories extends StatefulWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/utils/twitch_oauth_scopes.dart';
+import 'package:xtrafrosty/utils/twitch_oauth_scopes.dart';
 
 void main() {
   group('scope sets', () {

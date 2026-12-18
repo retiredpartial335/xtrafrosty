@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:frosty/constants.dart';
+import 'package:xtrafrosty/constants.dart';
 
 /// A skeleton loading widget that displays a pulsing placeholder
 class SkeletonLoader extends StatefulWidget {

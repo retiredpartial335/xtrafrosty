@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/irc.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/irc.dart';
 
 import '../fixtures/irc_messages.dart';
 

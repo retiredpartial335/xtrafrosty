@@ -17,13 +17,13 @@ const fontMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://frostyapp.io'),
   title: {
-    default: 'Frosty for Twitch',
-    template: '%s — Frosty',
+    default: 'xtrafrosty for Twitch',
+    template: '%s — xtrafrosty',
   },
   description:
     'A fast, open-source Twitch client for iOS and Android with native 7TV, BTTV, and FFZ emote support.',
   openGraph: {
-    siteName: 'Frosty',
+    siteName: 'xtrafrosty',
     locale: 'en_US',
     type: 'website',
   },

@@ -1,0 +1,73 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:xtrafrosty/apis/twitch_gql_api.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
+
+void main() {
+  late Dio dio;
+  late DioAdapter adapter;
+  late TwitchGqlApi api;
+
+  setUp(() {
+    dio = Dio(BaseOptions());
+    adapter = DioAdapter(dio: dio);
+    api = TwitchGqlApi(dio);
+  });
+
+  group('executeQuery', () {
+    const endpoint = 'https://gql.twitch.tv/gql';
+    final body = {
+      'operationName': 'GuestProbe',
+      'variables': <String, dynamic>{},
+      'query': 'query GuestProbe { __typename }',
+    };
+
+    test('sends anonymous requests without an OAuth header', () async {
+      adapter.onPost(endpoint, (server) {
+        expect(server.requestOptions.data, body);
+        expect(
+          server.requestOptions.headers['Client-ID'],
+          twitchGqlClientId,
+        );
+        expect(
+          server.requestOptions.headers['User-Agent'],
+          TwitchGqlApi.playbackUserAgent,
+        );
+        expect(
+          server.requestOptions.headers.containsKey('Authorization'),
+          isFalse,
+        );
+        server.reply(200, {'data': {'__typename': 'Query'}});
+      });
+
+      final response = await api.executeQuery(body: body);
+
+      expect(response['data']['__typename'], 'Query');
+    });
+
+    test('adds the web OAuth header only when a token is supplied', () async {
+      adapter.onPost(endpoint, (server) {
+        expect(
+          server.requestOptions.headers['Authorization'],
+          'OAuth web-session-token',
+        );
+        server.reply(200, {'data': {'__typename': 'Query'}});
+      });
+
+      await api.executeQuery(body: body, authToken: 'web-session-token');
+    });
+
+    test('does not add an empty OAuth token', () async {
+      adapter.onPost(endpoint, (server) {
+        expect(
+          server.requestOptions.headers.containsKey('Authorization'),
+          isFalse,
+        );
+        server.reply(200, {'data': {'__typename': 'Query'}});
+      });
+
+      await api.executeQuery(body: body, authToken: '');
+    });
+  });
+}

@@ -1,4 +1,4 @@
-/// Core OAuth scopes Frosty requests on a normal Twitch login.
+/// Core OAuth scopes xtrafrosty requests on a normal Twitch login.
 ///
 /// Matches the pre-moderator-tools set so existing tokens remain valid without
 /// a re-consent nag for non-moderators.
@@ -30,7 +30,7 @@ String get twitchUserScopeQuery => twitchUserScopes.join(' ');
 /// Space-separated scope string for Twitch's authorize URL (core + mod).
 String get twitchAllUserScopeQuery => twitchAllUserScopes.join(' ');
 
-/// Human-readable labels for Frosty-requested scopes.
+/// Human-readable labels for xtrafrosty-requested scopes.
 const twitchScopeLabels = <String, String>{
   'chat:read': 'Read chat messages',
   'chat:edit': 'Send chat messages',
@@ -43,7 +43,7 @@ const twitchScopeLabels = <String, String>{
   'moderator:manage:banned_users': 'Timeout and ban users as a moderator',
 };
 
-/// Whether [granted] includes every moderator scope Frosty needs.
+/// Whether [granted] includes every moderator scope xtrafrosty needs.
 bool hasModeratorScopes(Iterable<String> granted) =>
     missingTwitchScopes(
       granted: granted,
@@ -81,7 +81,7 @@ String unauthorizedDialogMessage({
     return 'Your session has expired. Please log in again to continue.';
   }
 
-  return 'Frosty needs additional Twitch permissions:\n\n'
+  return 'xtrafrosty needs additional Twitch permissions:\n\n'
       '${_scopeBullets(missing)}\n\n'
       'Log in again to grant them.';
 }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/models/badges.dart';
+import 'package:xtrafrosty/models/badges.dart';
 
 void main() {
   group('ChatBadge.fromTwitch', () {

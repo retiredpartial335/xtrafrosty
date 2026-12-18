@@ -5,21 +5,20 @@ import 'package:better_native_video_player/better_native_video_player.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:frosty/apis/base_api_client.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/apis/twitch_gql_api.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/channel.dart';
-import 'package:frosty/models/playback_access_token.dart';
-import 'package:frosty/models/stream.dart';
-import 'package:frosty/screens/channel/video/chat_latency_sync.dart';
-import 'package:frosty/screens/channel/video/native_video_player_interface.dart';
-import 'package:frosty/screens/channel/video/stream_info_poller.dart';
-import 'package:frosty/screens/channel/video/video_timing_constants.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/services/adblock/ad_block_proxy.dart';
-import 'package:frosty/services/adblock/adblock_config.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/apis/twitch_gql_api.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/channel.dart';
+import 'package:xtrafrosty/models/playback_access_token.dart';
+import 'package:xtrafrosty/models/stream.dart';
+import 'package:xtrafrosty/screens/channel/video/chat_latency_sync.dart';
+import 'package:xtrafrosty/screens/channel/video/native_video_player_interface.dart';
+import 'package:xtrafrosty/screens/channel/video/stream_info_poller.dart';
+import 'package:xtrafrosty/screens/channel/video/video_timing_constants.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/services/adblock/ad_block_proxy.dart';
 import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_pip_mode/simple_pip.dart';
@@ -99,6 +98,7 @@ abstract class NativeVideoStoreBase
   );
   ReactionDisposer? _disposeAndroidAutoPipReaction;
   ReactionDisposer? _disposeVideoModeReaction;
+  ReactionDisposer? _disposeAdBlockSettingsReaction;
 
   /// Cached SimplePip.isAutoPipAvailable result. Populated by the Android
   /// auto-PiP reaction on first run; reused by dispose to avoid a redundant
@@ -188,6 +188,16 @@ abstract class NativeVideoStoreBase
     // `pause()` alone leaves the audio session, PiP controller, and URL
     // session alive on iOS, which blocks low-power sleep states. Full
     // dispose is the only path that deactivates the audio session.
+    _disposeAdBlockSettingsReaction = autorun((_) {
+      AdBlockProxy.instance.configure(
+        enabled: settingsStore.adBlockEnabled,
+        swapPlusEnabled: settingsStore.adBlockSwapPlus,
+        classicSwapEnabled: settingsStore.adBlockClassicSwap,
+        preserveQuality: settingsStore.adBlockPreserveQuality,
+        stripOnFailure: settingsStore.adBlockStripOnFailure,
+      );
+    });
+
     _disposeVideoModeReaction = reaction(
       (_) => settingsStore.showVideo,
       (showVideo) {
@@ -227,7 +237,7 @@ abstract class NativeVideoStoreBase
       showNativeControls: false,
       mediaInfo: NativeVideoPlayerMediaInfo(
         title: displayName,
-        subtitle: 'Frosty — Twitch',
+        subtitle: 'xtrafrosty — Twitch',
         artworkUrl: _profileImageUrl,
       ),
     );
@@ -408,18 +418,44 @@ abstract class NativeVideoStoreBase
     );
     var hlsUrl = twitchGqlApi.buildHlsUrl(login: userLogin, token: token);
 
-    if (kAdBlockEnabled) {
+    AdBlockProxy.instance.configure(
+      enabled: settingsStore.adBlockEnabled,
+      swapPlusEnabled: settingsStore.adBlockSwapPlus,
+      classicSwapEnabled: settingsStore.adBlockClassicSwap,
+      preserveQuality: settingsStore.adBlockPreserveQuality,
+      stripOnFailure: settingsStore.adBlockStripOnFailure,
+    );
+
+    if (settingsStore.adBlockEnabled) {
       try {
         hlsUrl = await AdBlockProxy.instance.register(
           login: userLogin,
           usherUrl: hlsUrl,
           headers: TwitchGqlApi.playbackHttpHeaders,
           backupUrlBuilder: (login, platform, playerType) async {
-            final backupToken = await twitchGqlApi.getPlaybackAccessToken(
-              login: login,
-              platform: platform,
-              playerType: playerType,
-            );
+            // Keep the same web-session identity for subscribers/Turbo users.
+            // Guest playback naturally passes null and stays anonymous.
+            final backupAuthToken = authStore.gqlToken;
+            late final PlaybackAccessToken backupToken;
+            try {
+              backupToken = await twitchGqlApi.getPlaybackAccessToken(
+                login: login,
+                authToken: backupAuthToken,
+                platform: platform,
+                playerType: playerType,
+              );
+            } catch (error) {
+              if (backupAuthToken == null) rethrow;
+              if (error is UnauthorizedException) {
+                await authStore.invalidateGqlToken();
+              }
+              // A stale web session must not prevent guest-style backup swap.
+              backupToken = await twitchGqlApi.getPlaybackAccessToken(
+                login: login,
+                platform: platform,
+                playerType: playerType,
+              );
+            }
             return twitchGqlApi.buildHlsUrl(
               login: login,
               token: backupToken,
@@ -1265,6 +1301,7 @@ abstract class NativeVideoStoreBase
     _stopStreamInfoTimer();
     _disposeAndroidAutoPipReaction?.call();
     _disposeVideoModeReaction?.call();
+    _disposeAdBlockSettingsReaction?.call();
     _disposeController();
   }
 

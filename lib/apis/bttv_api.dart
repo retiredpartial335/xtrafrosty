@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:frosty/apis/base_api_client.dart';
-import 'package:frosty/models/badges.dart';
-import 'package:frosty/models/emotes.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
+import 'package:xtrafrosty/models/badges.dart';
+import 'package:xtrafrosty/models/emotes.dart';
 
 /// The BTTV service for making API calls.
 class BTTVApi extends BaseApiClient {

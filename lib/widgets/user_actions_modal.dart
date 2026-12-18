@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/widgets/blurred_container.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/widgets/blurred_container.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 

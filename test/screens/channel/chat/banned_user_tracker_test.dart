@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/screens/channel/chat/stores/banned_user_tracker.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/banned_user_tracker.dart';
 
 void main() {
   late BannedUserTracker tracker;

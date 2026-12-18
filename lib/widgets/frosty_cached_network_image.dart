@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
-import 'package:frosty/cache_manager.dart';
+import 'package:xtrafrosty/cache_manager.dart';
 
-/// A wrapper around [CachedNetworkImage] that adds custom defaults for Frosty.
+/// A wrapper around [CachedNetworkImage] that adds custom defaults for xtrafrosty.
 class FrostyCachedNetworkImage extends StatelessWidget {
   final String imageUrl;
   final String? cacheKey;

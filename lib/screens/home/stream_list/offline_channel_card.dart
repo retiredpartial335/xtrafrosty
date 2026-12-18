@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:frosty/models/followed_channel.dart';
-import 'package:frosty/screens/channel/channel.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
-import 'package:frosty/widgets/profile_picture.dart';
-import 'package:frosty/widgets/user_actions_modal.dart';
+import 'package:xtrafrosty/models/followed_channel.dart';
+import 'package:xtrafrosty/screens/channel/channel.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/utils/modal_bottom_sheet.dart';
+import 'package:xtrafrosty/widgets/profile_picture.dart';
+import 'package:xtrafrosty/widgets/user_actions_modal.dart';
 import 'package:provider/provider.dart';
 
 /// A tappable card widget that displays an offline followed channel's details.

@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/channel.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
-import 'package:frosty/widgets/alert_message.dart';
-import 'package:frosty/widgets/animated_scroll_border.dart';
-import 'package:frosty/widgets/live_indicator.dart';
-import 'package:frosty/widgets/profile_picture.dart';
-import 'package:frosty/widgets/section_header.dart';
-import 'package:frosty/widgets/skeleton_loader.dart';
-import 'package:frosty/widgets/uptime.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/models/channel.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/utils/modal_bottom_sheet.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/widgets/animated_scroll_border.dart';
+import 'package:xtrafrosty/widgets/live_indicator.dart';
+import 'package:xtrafrosty/widgets/profile_picture.dart';
+import 'package:xtrafrosty/widgets/section_header.dart';
+import 'package:xtrafrosty/widgets/skeleton_loader.dart';
+import 'package:xtrafrosty/widgets/uptime.dart';
 
 /// Data class returned when a channel is selected in the AddChatSheet.
 class AddChatResult {

@@ -3,16 +3,16 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/screens/settings/widgets/settings_list_select.dart';
-import 'package:frosty/screens/settings/widgets/settings_list_slider.dart';
-import 'package:frosty/screens/settings/widgets/settings_list_switch.dart';
-import 'package:frosty/screens/settings/widgets/settings_muted_words.dart';
-import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/widgets/frosty_cached_network_image.dart';
-import 'package:frosty/widgets/section_header.dart';
-import 'package:frosty/widgets/settings_page_layout.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_list_select.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_list_slider.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_list_switch.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_muted_words.dart';
+import 'package:xtrafrosty/utils/context_extensions.dart';
+import 'package:xtrafrosty/widgets/frosty_cached_network_image.dart';
+import 'package:xtrafrosty/widgets/section_header.dart';
+import 'package:xtrafrosty/widgets/settings_page_layout.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ChatSettings extends StatelessWidget {

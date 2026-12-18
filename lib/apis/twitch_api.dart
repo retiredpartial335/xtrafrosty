@@ -1,15 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:frosty/apis/base_api_client.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/badges.dart';
-import 'package:frosty/models/category.dart';
-import 'package:frosty/models/channel.dart';
-import 'package:frosty/models/emotes.dart';
-import 'package:frosty/models/followed_channel.dart';
-import 'package:frosty/models/shared_chat_session.dart';
-import 'package:frosty/models/stream.dart';
-import 'package:frosty/models/user.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/badges.dart';
+import 'package:xtrafrosty/models/category.dart';
+import 'package:xtrafrosty/models/channel.dart';
+import 'package:xtrafrosty/models/emotes.dart';
+import 'package:xtrafrosty/models/followed_channel.dart';
+import 'package:xtrafrosty/models/shared_chat_session.dart';
+import 'package:xtrafrosty/models/stream.dart';
+import 'package:xtrafrosty/models/user.dart';
 
 /// The Twitch service for making API calls.
 class TwitchApi extends BaseApiClient {

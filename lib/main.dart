@@ -14,27 +14,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:frosty/apis/base_api_client.dart' show ApiException;
-import 'package:frosty/apis/bttv_api.dart';
-import 'package:frosty/apis/dio_client.dart';
-import 'package:frosty/apis/ffz_api.dart';
-import 'package:frosty/apis/seventv_api.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/apis/twitch_auth_interceptor.dart';
-import 'package:frosty/apis/twitch_gql_api.dart';
-import 'package:frosty/apis/unauthorized_interceptor.dart';
-import 'package:frosty/cache_manager.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/firebase_options.dart';
-import 'package:frosty/screens/channel/channel.dart';
-import 'package:frosty/screens/home/home.dart';
-import 'package:frosty/screens/onboarding/onboarding_intro.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/stores/global_assets_store.dart';
-import 'package:frosty/theme.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart' show ApiException;
+import 'package:xtrafrosty/apis/bttv_api.dart';
+import 'package:xtrafrosty/apis/dio_client.dart';
+import 'package:xtrafrosty/apis/ffz_api.dart';
+import 'package:xtrafrosty/apis/seventv_api.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/apis/twitch_auth_interceptor.dart';
+import 'package:xtrafrosty/apis/twitch_gql_api.dart';
+import 'package:xtrafrosty/apis/unauthorized_interceptor.dart';
+import 'package:xtrafrosty/cache_manager.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/firebase_options.dart';
+import 'package:xtrafrosty/screens/channel/channel.dart';
+import 'package:xtrafrosty/screens/home/home.dart';
+import 'package:xtrafrosty/screens/onboarding/onboarding_intro.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/stores/global_assets_store.dart';
+import 'package:xtrafrosty/theme.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
 import 'package:mobx/mobx.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -238,7 +238,7 @@ class _MyAppState extends State<MyApp> {
         );
 
         return MaterialApp(
-          title: 'Frosty',
+          title: 'xtrafrosty',
           theme: themes.light,
           darkTheme: themes.dark,
           themeMode: settingsStore.themeType == ThemeType.system

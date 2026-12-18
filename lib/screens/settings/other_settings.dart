@@ -4,12 +4,12 @@ import 'package:firebase_performance/firebase_performance.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/cache_manager.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/screens/settings/widgets/release_notes.dart';
-import 'package:frosty/screens/settings/widgets/settings_list_switch.dart';
-import 'package:frosty/widgets/alert_message.dart';
-import 'package:frosty/widgets/frosty_dialog.dart';
+import 'package:xtrafrosty/cache_manager.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/screens/settings/widgets/release_notes.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_list_switch.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/widgets/frosty_dialog.dart';
 
 class OtherSettings extends StatefulWidget {
   final SettingsStore settingsStore;
@@ -100,7 +100,7 @@ class _OtherSettingsState extends State<OtherSettings> {
           builder: (_) => SettingsListSwitch(
             title: 'Share crash logs and analytics',
             subtitle: const Text(
-              'Help improve Frosty by sending anonymous crash logs and analytics through Firebase.',
+              'Help improve xtrafrosty by sending anonymous crash logs and analytics through Firebase.',
             ),
             value: widget.settingsStore.shareCrashLogsAndAnalytics,
             onChanged: (newValue) {

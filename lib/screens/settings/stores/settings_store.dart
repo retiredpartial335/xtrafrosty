@@ -1,4 +1,5 @@
-import 'package:frosty/screens/channel/chat/stores/chat_tabs_store.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_tabs_store.dart';
+import 'package:xtrafrosty/services/adblock/adblock_config.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:mobx/mobx.dart';
 
@@ -70,6 +71,13 @@ abstract class _SettingsStoreBase with Store {
   static const defaultUseTextureRendering = true;
   static const defaultUseNativePlayer = true;
 
+  // Built-in Twitch ad blocking defaults.
+  static const defaultAdBlockEnabled = kAdBlockEnabled;
+  static const defaultAdBlockSwapPlus = true;
+  static const defaultAdBlockClassicSwap = true;
+  static const defaultAdBlockStripOnFailure = true;
+  static const defaultAdBlockPreserveQuality = true;
+
   static const defaultShowOverlay = true;
   static const defaultToggleableOverlay = false;
   static const defaultShowLatency = false;
@@ -90,6 +98,28 @@ abstract class _SettingsStoreBase with Store {
   @JsonKey(defaultValue: defaultUseNativePlayer)
   @observable
   var useNativePlayer = defaultUseNativePlayer;
+
+  // Ad-block preferences are persisted with the rest of the settings and
+  // observed so live playback and settings serialization update immediately.
+  @JsonKey(defaultValue: defaultAdBlockEnabled)
+  @observable
+  var adBlockEnabled = defaultAdBlockEnabled;
+
+  @JsonKey(defaultValue: defaultAdBlockSwapPlus)
+  @observable
+  var adBlockSwapPlus = defaultAdBlockSwapPlus;
+
+  @JsonKey(defaultValue: defaultAdBlockClassicSwap)
+  @observable
+  var adBlockClassicSwap = defaultAdBlockClassicSwap;
+
+  @JsonKey(defaultValue: defaultAdBlockStripOnFailure)
+  @observable
+  var adBlockStripOnFailure = defaultAdBlockStripOnFailure;
+
+  @JsonKey(defaultValue: defaultAdBlockPreserveQuality)
+  @observable
+  var adBlockPreserveQuality = defaultAdBlockPreserveQuality;
 
   /// 5.2.0 made native the default. 5.1.0 already wrote
   /// `useNativePlayer: false` into saved settings, so a Dart default
@@ -123,6 +153,11 @@ abstract class _SettingsStoreBase with Store {
     defaultToHighestQuality = defaultDefaultToHighestQuality;
     useTextureRendering = defaultUseTextureRendering;
     useNativePlayer = defaultUseNativePlayer;
+    adBlockEnabled = defaultAdBlockEnabled;
+    adBlockSwapPlus = defaultAdBlockSwapPlus;
+    adBlockClassicSwap = defaultAdBlockClassicSwap;
+    adBlockStripOnFailure = defaultAdBlockStripOnFailure;
+    adBlockPreserveQuality = defaultAdBlockPreserveQuality;
 
     showOverlay = defaultShowOverlay;
     toggleableOverlay = defaultToggleableOverlay;

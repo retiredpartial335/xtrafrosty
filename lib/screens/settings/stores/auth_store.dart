@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:frosty/apis/base_api_client.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/main.dart';
-import 'package:frosty/screens/settings/stores/user_store.dart';
-import 'package:frosty/services/cookie_extractor.dart';
-import 'package:frosty/utils/twitch_oauth_scopes.dart' as twitch_scopes;
-import 'package:frosty/widgets/frosty_dialog.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/main.dart';
+import 'package:xtrafrosty/screens/settings/stores/user_store.dart';
+import 'package:xtrafrosty/services/cookie_extractor.dart';
+import 'package:xtrafrosty/utils/twitch_oauth_scopes.dart' as twitch_scopes;
+import 'package:xtrafrosty/widgets/frosty_dialog.dart';
 import 'package:mobx/mobx.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -75,7 +75,7 @@ abstract class AuthBase with Store {
   /// Last known Twitch user id, retained after logout for scope selection.
   String? _lastUserId;
 
-  /// Whether the current token includes every moderator scope Frosty needs.
+  /// Whether the current token includes every moderator scope xtrafrosty needs.
   @computed
   bool get hasModeratorScopes =>
       twitch_scopes.hasModeratorScopes(_grantedScopes);

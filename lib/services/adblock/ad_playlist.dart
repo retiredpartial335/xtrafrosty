@@ -24,7 +24,8 @@ class HlsVariant {
 }
 
 final RegExp _adMarkers = RegExp(
-  r'stitched-ad|X-TV-TWITCH-AD-|ID="(?:ad-|preroll-|midroll-)',
+  r'stitched-ad|X-TV-TWITCH-AD|ID="(?:ad-|preroll-|midroll-)|'
+  r'CLASS="[^"]*(?:twitch-)?ad|SCTE35-OUT|CUE-OUT',
   caseSensitive: false,
 );
 
@@ -98,6 +99,28 @@ String rewriteMasterVariants(String master, String Function(int index) rewrite) 
   return out.join('\n');
 }
 
+/// Picks a backup with the same resolution as [target]. This is the
+/// quality-preserving phase used before the classic VAFT-style fallback.
+/// Frame rate is matched as closely as possible within that resolution.
+HlsVariant? pickSameResolutionVariant(
+  List<HlsVariant> candidates,
+  HlsVariant target,
+) {
+  if (candidates.isEmpty) return null;
+  if (target.resolution == null) {
+    for (final candidate in candidates) {
+      if (candidate.resolution == null) return candidate;
+    }
+    return null;
+  }
+
+  final sameResolution = candidates
+      .where((candidate) => candidate.resolution == target.resolution)
+      .toList();
+  if (sameResolution.isEmpty) return null;
+  return _closestFrameRate(sameResolution, target.frameRate);
+}
+
 /// Picks the backup variant closest to [target] (same resolution and frame
 /// rate if possible, otherwise the nearest bandwidth).
 HlsVariant? pickMatchingVariant(List<HlsVariant> candidates, HlsVariant target) {
@@ -113,18 +136,7 @@ HlsVariant? pickMatchingVariant(List<HlsVariant> candidates, HlsVariant target) 
 
   final sameRes =
       candidates.where((v) => v.resolution == target.resolution).toList();
-  if (sameRes.isNotEmpty) {
-    HlsVariant best = sameRes.first;
-    var bestDiff = double.infinity;
-    for (final v in sameRes) {
-      final diff = ((v.frameRate ?? 30) - (target.frameRate ?? 30)).abs();
-      if (diff < bestDiff) {
-        best = v;
-        bestDiff = diff;
-      }
-    }
-    return best;
-  }
+  if (sameRes.isNotEmpty) return _closestFrameRate(sameRes, target.frameRate);
 
   final video = candidates.where((v) => v.resolution != null).toList();
   if (video.isEmpty) return candidates.first;
@@ -134,6 +146,19 @@ HlsVariant? pickMatchingVariant(List<HlsVariant> candidates, HlsVariant target) 
     final diff = ((v.bandwidth ?? 0) - (target.bandwidth ?? 0)).abs().toDouble();
     if (diff < bestDiff) {
       best = v;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
+
+HlsVariant _closestFrameRate(List<HlsVariant> variants, double? target) {
+  var best = variants.first;
+  var bestDiff = double.infinity;
+  for (final variant in variants) {
+    final diff = ((variant.frameRate ?? 30) - (target ?? 30)).abs();
+    if (diff < bestDiff) {
+      best = variant;
       bestDiff = diff;
     }
   }
@@ -154,26 +179,47 @@ String stripAdSegments(String playlist) {
   final lines = playlist.split('\n');
   final out = <String>[];
   var liveSegments = 0;
-  for (var i = 0; i < lines.length; i++) {
-    final line = lines[i].trimRight();
-    if (line.startsWith('#EXTINF:')) {
-      var j = i + 1;
-      while (j < lines.length && lines[j].trim().isEmpty) {
-        j++;
-      }
-      if (line.contains(',live') && j < lines.length) {
-        out.add(line);
-        out.add(lines[j].trimRight());
-        liveSegments++;
-      }
-      i = j;
+  var skipSegmentUri = false;
+
+  for (final raw in lines) {
+    final line = raw.trimRight();
+    final trimmed = line.trim();
+
+    // Remove only ad-specific metadata. Keep encryption keys, maps,
+    // discontinuities and program-date-time tags needed by the live stream.
+    if (trimmed.startsWith('#EXT-X-DATERANGE') && _adMarkers.hasMatch(trimmed)) {
       continue;
     }
-    if (line.startsWith('#EXT-X-DATERANGE') && _adMarkers.hasMatch(line)) {
+    if (trimmed.startsWith('#EXT-X-CUE-OUT') ||
+        trimmed.startsWith('#EXT-X-CUE-IN') ||
+        trimmed.startsWith('#EXT-X-SCTE35')) {
+      continue;
+    }
+
+    if (trimmed.startsWith('#EXTINF:')) {
+      skipSegmentUri = !trimmed.toLowerCase().contains(',live');
+      if (!skipSegmentUri) {
+        out.add(line);
+        liveSegments++;
+      }
+      continue;
+    }
+
+    if (trimmed.isEmpty || trimmed.startsWith('#')) {
+      out.add(line);
+      continue;
+    }
+
+    // A URI immediately following EXTINF is the segment itself.
+    if (skipSegmentUri) {
+      skipSegmentUri = false;
       continue;
     }
     out.add(line);
   }
+
+  // Never return an empty/broken playlist: if the marker format changed,
+  // leave the original untouched rather than making playback worse.
   if (liveSegments == 0) return playlist;
   return out.join('\n');
 }

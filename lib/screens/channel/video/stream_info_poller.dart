@@ -1,7 +1,7 @@
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/channel.dart';
-import 'package:frosty/models/stream.dart';
-import 'package:frosty/screens/channel/video/video_timing_constants.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/models/channel.dart';
+import 'package:xtrafrosty/models/stream.dart';
+import 'package:xtrafrosty/screens/channel/video/video_timing_constants.dart';
 
 /// Snapshot of a channel's live state.
 class StreamInfoResult {

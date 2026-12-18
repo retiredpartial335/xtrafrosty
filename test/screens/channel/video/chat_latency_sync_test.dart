@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/screens/channel/video/chat_latency_sync.dart';
-import 'package:frosty/screens/channel/video/video_timing_constants.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/screens/channel/video/chat_latency_sync.dart';
+import 'package:xtrafrosty/screens/channel/video/video_timing_constants.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
 
 void main() {
   // Reference the real constant so assertions track config changes rather

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/screens/channel/video/video_timing_constants.dart';
+import 'package:xtrafrosty/screens/channel/video/video_timing_constants.dart';
 
 /// Regression guard for the cross-layer ordering invariants documented in
 /// [VideoTimingConstants]. These constants are tuned against native code in

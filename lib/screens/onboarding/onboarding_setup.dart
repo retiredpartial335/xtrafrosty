@@ -5,13 +5,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 // import removed: flutter_colorpicker
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/screens/onboarding/onboarding_scaffold.dart';
-import 'package:frosty/screens/onboarding/onboarding_welcome.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/screens/settings/widgets/settings_list_switch.dart';
-import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/widgets/accent_color_setting.dart';
-import 'package:frosty/widgets/theme_selection_setting.dart';
+import 'package:xtrafrosty/screens/onboarding/onboarding_scaffold.dart';
+import 'package:xtrafrosty/screens/onboarding/onboarding_welcome.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_list_switch.dart';
+import 'package:xtrafrosty/utils/context_extensions.dart';
+import 'package:xtrafrosty/widgets/accent_color_setting.dart';
+import 'package:xtrafrosty/widgets/theme_selection_setting.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -64,7 +64,7 @@ class OnboardingSetup extends StatelessWidget {
               SettingsListSwitch(
                 title: 'Share crash logs and analytics',
                 subtitle: const Text(
-                  'Help improve Frosty by sending anonymous crash logs and analytics through Firebase.',
+                  'Help improve xtrafrosty by sending anonymous crash logs and analytics through Firebase.',
                 ),
                 value: settingsStore.shareCrashLogsAndAnalytics,
                 onChanged: (newValue) {

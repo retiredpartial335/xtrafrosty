@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/stream.dart';
-import 'package:frosty/screens/home/stream_list/large_stream_card.dart';
-import 'package:frosty/screens/home/stream_list/offline_channel_card.dart';
-import 'package:frosty/screens/home/stream_list/stream_card.dart';
-import 'package:frosty/screens/home/stream_list/stream_list_store.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/widgets/alert_message.dart';
-import 'package:frosty/widgets/expandable_section_header.dart';
-import 'package:frosty/widgets/frosty_scrollbar.dart';
-import 'package:frosty/widgets/scroll_to_top_button.dart';
-import 'package:frosty/widgets/section_header.dart';
-import 'package:frosty/widgets/skeleton_loader.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/models/stream.dart';
+import 'package:xtrafrosty/screens/home/stream_list/large_stream_card.dart';
+import 'package:xtrafrosty/screens/home/stream_list/offline_channel_card.dart';
+import 'package:xtrafrosty/screens/home/stream_list/stream_card.dart';
+import 'package:xtrafrosty/screens/home/stream_list/stream_list_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/widgets/expandable_section_header.dart';
+import 'package:xtrafrosty/widgets/frosty_scrollbar.dart';
+import 'package:xtrafrosty/widgets/scroll_to_top_button.dart';
+import 'package:xtrafrosty/widgets/section_header.dart';
+import 'package:xtrafrosty/widgets/skeleton_loader.dart';
 import 'package:provider/provider.dart';
 
 /// A widget that displays a list of followed or top streams based on the provided [listType].

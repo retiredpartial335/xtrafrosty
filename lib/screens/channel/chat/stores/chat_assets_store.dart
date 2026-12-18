@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:frosty/apis/bttv_api.dart';
-import 'package:frosty/apis/ffz_api.dart';
-import 'package:frosty/apis/seventv_api.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/badges.dart';
-import 'package:frosty/models/emotes.dart';
-import 'package:frosty/models/shared_chat_session.dart';
-import 'package:frosty/models/user.dart';
-import 'package:frosty/stores/global_assets_store.dart';
+import 'package:xtrafrosty/apis/bttv_api.dart';
+import 'package:xtrafrosty/apis/ffz_api.dart';
+import 'package:xtrafrosty/apis/seventv_api.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/models/badges.dart';
+import 'package:xtrafrosty/models/emotes.dart';
+import 'package:xtrafrosty/models/shared_chat_session.dart';
+import 'package:xtrafrosty/models/user.dart';
+import 'package:xtrafrosty/stores/global_assets_store.dart';
 import 'package:mobx/mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

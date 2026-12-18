@@ -12,7 +12,7 @@ When creating new infrastructure (routes, API handlers, providers), use explorat
 
 # Project
 
-Next.js 16 landing page for [Frosty](https://frostyapp.io) using the App Router with React 19. Deployed on **Cloudflare Workers** via `@opennextjs/cloudflare`.
+Next.js 16 landing page for [xtrafrosty](https://frostyapp.io) using the App Router with React 19. Deployed on **Cloudflare Workers** via `@opennextjs/cloudflare`.
 
 ## Commands
 

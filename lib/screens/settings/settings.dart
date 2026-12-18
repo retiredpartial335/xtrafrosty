@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:frosty/screens/settings/account/widgets/profile_card.dart';
-import 'package:frosty/screens/settings/chat_settings.dart';
-import 'package:frosty/screens/settings/general_settings.dart';
-import 'package:frosty/screens/settings/other_settings.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
-import 'package:frosty/screens/settings/video_settings.dart';
-import 'package:frosty/screens/settings/widgets/settings_tile_route.dart';
-import 'package:frosty/widgets/blurred_container.dart';
-import 'package:frosty/widgets/frosty_scrollbar.dart';
-import 'package:frosty/widgets/section_header.dart';
+import 'package:xtrafrosty/screens/settings/account/widgets/profile_card.dart';
+import 'package:xtrafrosty/screens/settings/chat_settings.dart';
+import 'package:xtrafrosty/screens/settings/general_settings.dart';
+import 'package:xtrafrosty/screens/settings/other_settings.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/screens/settings/video_settings.dart';
+import 'package:xtrafrosty/screens/settings/widgets/settings_tile_route.dart';
+import 'package:xtrafrosty/widgets/blurred_container.dart';
+import 'package:xtrafrosty/widgets/frosty_scrollbar.dart';
+import 'package:xtrafrosty/widgets/section_header.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:simple_icons/simple_icons.dart';
@@ -50,7 +50,7 @@ class Settings extends StatelessWidget {
         title: const Text('Settings'),
         actions: [
           IconButton(
-              tooltip: 'Support Frosty',
+              tooltip: 'Support xtrafrosty',
               onPressed: () => launchUrl(
                 Uri.parse('https://www.buymeacoffee.com/tommychow'),
                 mode: settingsStore.launchUrlExternal

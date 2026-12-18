@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/user.dart';
-import 'package:frosty/screens/settings/stores/user_store.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/models/user.dart';
+import 'package:xtrafrosty/screens/settings/stores/user_store.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockTwitchApi extends Mock implements TwitchApi {}

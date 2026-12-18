@@ -1,5 +1,5 @@
-import 'package:frosty/screens/channel/video/video_timing_constants.dart';
-import 'package:frosty/screens/settings/stores/settings_store.dart';
+import 'package:xtrafrosty/screens/channel/video/video_timing_constants.dart';
+import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
 
 /// Single owner of `SettingsStore.syncedChatDelay` writes from the video
 /// player stores. Previously both stores poked the setting directly,

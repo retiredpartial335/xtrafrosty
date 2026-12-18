@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_interaction_pause.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_interaction_pause.dart';
 
 void main() {
   late ChatInteractionPause pause;

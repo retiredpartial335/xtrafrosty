@@ -2,16 +2,16 @@ import 'package:extended_text_field/extended_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/constants.dart';
-import 'package:frosty/models/irc.dart';
-import 'package:frosty/screens/channel/chat/details/chat_details.dart';
-import 'package:frosty/screens/channel/chat/stores/chat_store.dart';
-import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/utils/modal_bottom_sheet.dart';
-import 'package:frosty/widgets/blurred_container.dart';
-import 'package:frosty/widgets/chat_input/emote_text_span_builder.dart';
-import 'package:frosty/widgets/frosty_cached_network_image.dart';
-import 'package:frosty/widgets/measure_size.dart';
+import 'package:xtrafrosty/constants.dart';
+import 'package:xtrafrosty/models/irc.dart';
+import 'package:xtrafrosty/screens/channel/chat/details/chat_details.dart';
+import 'package:xtrafrosty/screens/channel/chat/stores/chat_store.dart';
+import 'package:xtrafrosty/utils/context_extensions.dart';
+import 'package:xtrafrosty/utils/modal_bottom_sheet.dart';
+import 'package:xtrafrosty/widgets/blurred_container.dart';
+import 'package:xtrafrosty/widgets/chat_input/emote_text_span_builder.dart';
+import 'package:xtrafrosty/widgets/frosty_cached_network_image.dart';
+import 'package:xtrafrosty/widgets/measure_size.dart';
 
 class ChatBottomBar extends StatelessWidget {
   final ChatStore chatStore;

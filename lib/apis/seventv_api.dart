@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:frosty/apis/base_api_client.dart';
-import 'package:frosty/models/emotes.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
+import 'package:xtrafrosty/models/emotes.dart';
 
 /// The 7TV service for making API calls.
 class SevenTVApi extends BaseApiClient {

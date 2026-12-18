@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:frosty/models/channel.dart';
-import 'package:frosty/models/stream.dart';
-import 'package:frosty/screens/home/top/categories/category_streams.dart';
-import 'package:frosty/theme.dart';
-import 'package:frosty/utils.dart';
-import 'package:frosty/utils/context_extensions.dart';
-import 'package:frosty/widgets/live_indicator.dart';
-import 'package:frosty/widgets/profile_picture.dart';
-import 'package:frosty/widgets/uptime.dart';
+import 'package:xtrafrosty/models/channel.dart';
+import 'package:xtrafrosty/models/stream.dart';
+import 'package:xtrafrosty/screens/home/top/categories/category_streams.dart';
+import 'package:xtrafrosty/theme.dart';
+import 'package:xtrafrosty/utils.dart';
+import 'package:xtrafrosty/utils/context_extensions.dart';
+import 'package:xtrafrosty/widgets/live_indicator.dart';
+import 'package:xtrafrosty/widgets/profile_picture.dart';
+import 'package:xtrafrosty/widgets/uptime.dart';
 import 'package:intl/intl.dart';
 
 class StreamInfoBar extends StatelessWidget {

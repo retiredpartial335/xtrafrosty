@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/apis/twitch_auth_interceptor.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/apis/twitch_auth_interceptor.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockAuthStore extends Mock implements AuthStore {}

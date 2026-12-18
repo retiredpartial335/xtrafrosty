@@ -32,7 +32,7 @@ jobs:
       PLAY_STORE_CREDENTIALS: ${{ secrets.PLAY_STORE_CREDENTIALS }}
 
     steps:
-      - name: Checkout Frosty repo
+      - name: Checkout xtrafrosty repo
         uses: actions/checkout@v6
 
       # Install Ruby and install/cache dependencies with bundler in order to use fastlane.
@@ -94,7 +94,7 @@ jobs:
       MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
       MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
     steps:
-      - name: Checkout Frosty repo
+      - name: Checkout xtrafrosty repo
         uses: actions/checkout@v6
 
       # Always pick the newest production Xcode on the runner.

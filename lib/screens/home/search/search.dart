@@ -1,16 +1,16 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/screens/home/search/search_results_categories.dart';
-import 'package:frosty/screens/home/search/search_results_channels.dart';
-import 'package:frosty/screens/home/search/search_store.dart';
-import 'package:frosty/screens/home/stream_list/streams_list.dart';
-import 'package:frosty/screens/settings/stores/auth_store.dart';
-import 'package:frosty/widgets/alert_message.dart';
-import 'package:frosty/widgets/blurred_container.dart';
-import 'package:frosty/widgets/frosty_scrollbar.dart';
-import 'package:frosty/widgets/section_header.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/screens/home/search/search_results_categories.dart';
+import 'package:xtrafrosty/screens/home/search/search_results_channels.dart';
+import 'package:xtrafrosty/screens/home/search/search_store.dart';
+import 'package:xtrafrosty/screens/home/stream_list/streams_list.dart';
+import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
+import 'package:xtrafrosty/widgets/alert_message.dart';
+import 'package:xtrafrosty/widgets/blurred_container.dart';
+import 'package:xtrafrosty/widgets/frosty_scrollbar.dart';
+import 'package:xtrafrosty/widgets/section_header.dart';
 import 'package:provider/provider.dart';
 
 /// The search section that contains search history and search results for channels and categories.

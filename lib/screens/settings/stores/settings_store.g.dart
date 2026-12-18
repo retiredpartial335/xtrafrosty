@@ -24,6 +24,11 @@ SettingsStore _$SettingsStoreFromJson(
   ..defaultToHighestQuality = json['defaultToHighestQuality'] as bool? ?? false
   ..useTextureRendering = json['useTextureRendering'] as bool? ?? true
   ..useNativePlayer = json['useNativePlayer'] as bool? ?? true
+  ..adBlockEnabled = json['adBlockEnabled'] as bool? ?? true
+  ..adBlockSwapPlus = json['adBlockSwapPlus'] as bool? ?? true
+  ..adBlockClassicSwap = json['adBlockClassicSwap'] as bool? ?? true
+  ..adBlockStripOnFailure = json['adBlockStripOnFailure'] as bool? ?? true
+  ..adBlockPreserveQuality = json['adBlockPreserveQuality'] as bool? ?? true
   ..nativePlayerV52Migrated = json['nativePlayerV52Migrated'] as bool? ?? false
   ..showOverlay = json['showOverlay'] as bool? ?? true
   ..toggleableOverlay = json['toggleableOverlay'] as bool? ?? false
@@ -107,6 +112,11 @@ Map<String, dynamic> _$SettingsStoreToJson(
   'defaultToHighestQuality': instance.defaultToHighestQuality,
   'useTextureRendering': instance.useTextureRendering,
   'useNativePlayer': instance.useNativePlayer,
+  'adBlockEnabled': instance.adBlockEnabled,
+  'adBlockSwapPlus': instance.adBlockSwapPlus,
+  'adBlockClassicSwap': instance.adBlockClassicSwap,
+  'adBlockStripOnFailure': instance.adBlockStripOnFailure,
+  'adBlockPreserveQuality': instance.adBlockPreserveQuality,
   'nativePlayerV52Migrated': instance.nativePlayerV52Migrated,
   'showOverlay': instance.showOverlay,
   'toggleableOverlay': instance.toggleableOverlay,
@@ -350,6 +360,104 @@ mixin _$SettingsStore on _SettingsStoreBase, Store {
     _$useNativePlayerAtom.reportWrite(value, super.useNativePlayer, () {
       super.useNativePlayer = value;
     });
+  }
+
+  late final _adBlockEnabledAtom = Atom(
+    name: '_SettingsStoreBase.adBlockEnabled',
+    context: context,
+  );
+
+  @override
+  bool get adBlockEnabled {
+    _adBlockEnabledAtom.reportRead();
+    return super.adBlockEnabled;
+  }
+
+  @override
+  set adBlockEnabled(bool value) {
+    _adBlockEnabledAtom.reportWrite(value, super.adBlockEnabled, () {
+      super.adBlockEnabled = value;
+    });
+  }
+
+  late final _adBlockSwapPlusAtom = Atom(
+    name: '_SettingsStoreBase.adBlockSwapPlus',
+    context: context,
+  );
+
+  @override
+  bool get adBlockSwapPlus {
+    _adBlockSwapPlusAtom.reportRead();
+    return super.adBlockSwapPlus;
+  }
+
+  @override
+  set adBlockSwapPlus(bool value) {
+    _adBlockSwapPlusAtom.reportWrite(value, super.adBlockSwapPlus, () {
+      super.adBlockSwapPlus = value;
+    });
+  }
+
+  late final _adBlockClassicSwapAtom = Atom(
+    name: '_SettingsStoreBase.adBlockClassicSwap',
+    context: context,
+  );
+
+  @override
+  bool get adBlockClassicSwap {
+    _adBlockClassicSwapAtom.reportRead();
+    return super.adBlockClassicSwap;
+  }
+
+  @override
+  set adBlockClassicSwap(bool value) {
+    _adBlockClassicSwapAtom.reportWrite(value, super.adBlockClassicSwap, () {
+      super.adBlockClassicSwap = value;
+    });
+  }
+
+  late final _adBlockStripOnFailureAtom = Atom(
+    name: '_SettingsStoreBase.adBlockStripOnFailure',
+    context: context,
+  );
+
+  @override
+  bool get adBlockStripOnFailure {
+    _adBlockStripOnFailureAtom.reportRead();
+    return super.adBlockStripOnFailure;
+  }
+
+  @override
+  set adBlockStripOnFailure(bool value) {
+    _adBlockStripOnFailureAtom.reportWrite(
+      value,
+      super.adBlockStripOnFailure,
+      () {
+        super.adBlockStripOnFailure = value;
+      },
+    );
+  }
+
+  late final _adBlockPreserveQualityAtom = Atom(
+    name: '_SettingsStoreBase.adBlockPreserveQuality',
+    context: context,
+  );
+
+  @override
+  bool get adBlockPreserveQuality {
+    _adBlockPreserveQualityAtom.reportRead();
+    return super.adBlockPreserveQuality;
+  }
+
+  @override
+  set adBlockPreserveQuality(bool value) {
+    _adBlockPreserveQualityAtom.reportWrite(
+      value,
+      super.adBlockPreserveQuality,
+      () {
+        super.adBlockPreserveQuality = value;
+      },
+    );
   }
 
   late final _$showOverlayAtom = Atom(

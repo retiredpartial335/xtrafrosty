@@ -1,11 +1,11 @@
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:frosty/apis/bttv_api.dart';
-import 'package:frosty/apis/ffz_api.dart';
-import 'package:frosty/apis/seventv_api.dart';
-import 'package:frosty/apis/twitch_api.dart';
-import 'package:frosty/models/badges.dart';
-import 'package:frosty/models/emotes.dart';
+import 'package:xtrafrosty/apis/bttv_api.dart';
+import 'package:xtrafrosty/apis/ffz_api.dart';
+import 'package:xtrafrosty/apis/seventv_api.dart';
+import 'package:xtrafrosty/apis/twitch_api.dart';
+import 'package:xtrafrosty/models/badges.dart';
+import 'package:xtrafrosty/models/emotes.dart';
 import 'package:mobx/mobx.dart';
 
 part 'global_assets_store.g.dart';

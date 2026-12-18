@@ -53,7 +53,7 @@ export function Header() {
       <nav className='flex items-center justify-between'>
         <Link href='/' className='flex items-center gap-2'>
           <Image src='/logo.svg' alt='' width={28} height={28} />
-          <span className='font-semibold'>Frosty</span>
+          <span className='font-semibold'>xtrafrosty</span>
         </Link>
 
         {/* Desktop actions */}

@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/apis/base_api_client.dart';
-import 'package:frosty/apis/ffz_api.dart';
-import 'package:frosty/models/badges.dart';
-import 'package:frosty/models/emotes.dart';
+import 'package:xtrafrosty/apis/base_api_client.dart';
+import 'package:xtrafrosty/apis/ffz_api.dart';
+import 'package:xtrafrosty/models/badges.dart';
+import 'package:xtrafrosty/models/emotes.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../fixtures/api_responses.dart';

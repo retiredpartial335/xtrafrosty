@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/models/playback_access_token.dart';
+import 'package:xtrafrosty/models/playback_access_token.dart';
 
 Map<String, dynamic> gqlResponse({required String value, String sig = 'sig'}) =>
     {

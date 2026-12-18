@@ -44,7 +44,7 @@ git tag vX.Y.Z                 # lightweight, on that commit
 git push origin vX.Y.Z         # v*.*.* triggers both workflows
 ```
 
-Do not `gh release create`. **Draft GitHub release** attaches `frosty-vX.Y.Z.apk` and fills the body from this version's section in `assets/release-notes.md`. **Build and release Frosty** uploads the Play AAB and submits iOS for review (`automatic_release: true`).
+Do not `gh release create`. **Draft GitHub release** attaches `xtrafrosty-vX.Y.Z.apk` and fills the body from this version's section in `assets/release-notes.md`. **Build and release xtrafrosty** uploads the Play AAB and submits iOS for review (`automatic_release: true`).
 
 When the draft has the APK:
 

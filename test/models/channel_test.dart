@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frosty/models/channel.dart';
+import 'package:xtrafrosty/models/channel.dart';
 
 import '../fixtures/api_responses.dart';
 

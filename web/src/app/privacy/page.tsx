@@ -5,7 +5,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'Privacy policy for Frosty, an open-source Twitch client for iOS and Android.',
+    'Privacy policy for xtrafrosty, an open-source Twitch client for iOS and Android.',
   alternates: {
     canonical: '/privacy',
   },
@@ -36,7 +36,7 @@ export default function Privacy() {
       <Link href='/' className='mb-12 flex items-center gap-2'>
         <Image src='/logo.svg' alt='' width={24} height={24} />
         <span className='text-foreground font-sans text-sm font-semibold'>
-          Frosty
+          xtrafrosty
         </span>
       </Link>
 
@@ -48,8 +48,8 @@ export default function Privacy() {
       </p>
 
       <p className='text-muted-foreground mt-8 text-sm leading-relaxed'>
-        Frosty is an unofficial open-source mobile Twitch client for iOS and
-        Android. We are dedicated to protecting your privacy. Frosty does not
+        xtrafrosty is an unofficial open-source mobile Twitch client for iOS and
+        Android. We are dedicated to protecting your privacy. xtrafrosty does not
         collect or share any personal information. However, we may gather
         anonymous usage data and crash logs solely to improve the app. For more
         information, please refer to the sections below.
@@ -59,20 +59,20 @@ export default function Privacy() {
         Third-party services
       </h2>
       <p className='text-muted-foreground mt-3 text-sm leading-relaxed'>
-        Frosty uses and interacts with the following services in order to
+        xtrafrosty uses and interacts with the following services in order to
         provide the best experience possible:
       </p>
 
       <h3 className='text-foreground mt-8 text-base font-semibold'>Twitch</h3>
       <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
-        Frosty uses the official Twitch API to showcase live channels, connect
+        xtrafrosty uses the official Twitch API to showcase live channels, connect
         to chat, and provide additional features. You can optionally log in with
         your Twitch account to access user-specific features, such as sending
         chat messages and viewing your followed channels.
       </p>
       <p className='text-muted-foreground mt-3 text-sm leading-relaxed'>
-        If you log in using Twitch, Frosty will only ask you for the necessary
-        and required permissions to function. Frosty will then obtain your OAuth
+        If you log in using Twitch, xtrafrosty will only ask you for the necessary
+        and required permissions to function. xtrafrosty will then obtain your OAuth
         access token and send requests to receive and transmit data to Twitch
         only on your behalf. This access token is stored and encrypted locally
         on your device only.
@@ -90,9 +90,9 @@ export default function Privacy() {
         7TV, BetterTTV, and FrankerFaceZ
       </h3>
       <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
-        Frosty uses APIs from 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) to
+        xtrafrosty uses APIs from 7TV, BetterTTV (BTTV), and FrankerFaceZ (FFZ) to
         display custom badges and emotes in chat. When you view a channel,
-        Frosty will request these services using the channel&apos;s public
+        xtrafrosty will request these services using the channel&apos;s public
         Twitch ID or username to obtain emotes and badges associated with that
         channel.
       </p>
@@ -106,7 +106,7 @@ export default function Privacy() {
 
       <h3 className='text-foreground mt-8 text-base font-semibold'>Firebase</h3>
       <p className='text-muted-foreground mt-2 text-sm leading-relaxed'>
-        Frosty utilizes Firebase for crash reporting, performance monitoring,
+        xtrafrosty utilizes Firebase for crash reporting, performance monitoring,
         and analytics to aid in the development of new features, improvements,
         and bug fixes. Data collected may include device model, OS version,
         crash traces, session analytics, and network performance traces. This
@@ -127,7 +127,7 @@ export default function Privacy() {
         Data retention
       </h2>
       <p className='text-muted-foreground mt-3 text-sm leading-relaxed'>
-        Frosty does not operate its own servers or databases. All data
+        xtrafrosty does not operate its own servers or databases. All data
         collection is handled by Firebase, which retains data according to its
         default retention policies.
       </p>

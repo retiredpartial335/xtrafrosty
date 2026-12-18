@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:frosty/services/adblock/ad_playlist.dart';
+import 'package:xtrafrosty/services/adblock/ad_playlist.dart';
 
 /// Builds a fully-formed Usher URL (with a fresh token) for the given
 /// platform / player type. Supplied by the video store so the proxy does not
@@ -23,10 +23,22 @@ class BackupCandidate {
   String get key => '$platform/$playerType';
 }
 
-/// Tried in order; the one that last worked is tried first.
-const List<BackupCandidate> defaultBackupCandidates = [
-  BackupCandidate('web', 'embed'),
+/// Quality-preserving candidates are attempted first (the Swap+ phase).
+/// They are accepted only when Twitch offers the same resolution as the
+/// currently selected stream.
+const List<BackupCandidate> swapPlusCandidates = [
   BackupCandidate('web', 'popout'),
+  BackupCandidate('web', 'embed'),
+  BackupCandidate('web', 'picture-by-picture'),
+  BackupCandidate('ios', 'site'),
+  BackupCandidate('ps5', 'site'),
+];
+
+/// Classic VAFT-style candidates. This phase can choose a nearby lower
+/// quality when no same-resolution backup is available.
+const List<BackupCandidate> defaultBackupCandidates = [
+  BackupCandidate('web', 'popout'),
+  BackupCandidate('web', 'embed'),
   BackupCandidate('android', 'autoplay'),
   BackupCandidate('web', 'picture-by-picture'),
   BackupCandidate('ios', 'site'),
@@ -60,6 +72,7 @@ class _Session {
   List<HlsVariant> variants = const [];
   final Map<String, _BackupMaster> backups = {};
   String? workingKey;
+  Future<String?>? backupFuture;
 }
 
 /// Local HTTP proxy that sits between the native player and Twitch.
@@ -83,11 +96,29 @@ class AdBlockProxy {
   HttpServer? _server;
   int _nextId = 0;
 
-  /// Candidates to try for ad-free playlists.
+  /// Candidates to try for classic VAFT-style backup playlists.
   List<BackupCandidate> candidates = defaultBackupCandidates;
 
-  /// If every backup fails, strip ad segments instead of showing the ad.
+  /// Runtime preferences, configured from the persisted video settings.
+  bool enabled = true;
+  bool swapPlusEnabled = true;
+  bool classicSwapEnabled = true;
+  bool preserveQuality = true;
   bool stripOnFailure = true;
+
+  void configure({
+    required bool enabled,
+    required bool swapPlusEnabled,
+    required bool classicSwapEnabled,
+    required bool preserveQuality,
+    required bool stripOnFailure,
+  }) {
+    this.enabled = enabled;
+    this.swapPlusEnabled = swapPlusEnabled;
+    this.classicSwapEnabled = classicSwapEnabled;
+    this.preserveQuality = preserveQuality;
+    this.stripOnFailure = stripOnFailure;
+  }
 
   Future<void> _ensureStarted() async {
     if (_server != null) return;
@@ -177,7 +208,7 @@ class AdBlockProxy {
     }
     final target = session.variants[index];
     final res = await _fetch(target.uri, session.headers);
-    if (res.status != HttpStatus.ok || !isAdPlaylist(res.body)) {
+    if (res.status != HttpStatus.ok || !enabled || !isAdPlaylist(res.body)) {
       await _send(req, res.status, res.body);
       return;
     }
@@ -193,42 +224,117 @@ class AdBlockProxy {
   }
 
   Future<String?> _findBackup(_Session s, HlsVariant target) async {
-    final ordered = <BackupCandidate>[
-      for (final c in candidates)
-        if (c.key == s.workingKey) c,
-      for (final c in candidates)
-        if (c.key != s.workingKey) c,
-    ];
+    // Player playlist refreshes can overlap. Share one recovery attempt per
+    // session instead of issuing a burst of duplicate token/playlist requests.
+    final pending = s.backupFuture;
+    if (pending != null) return pending;
 
-    for (final c in ordered) {
+    final future = _findBackupInternal(s, target);
+    s.backupFuture = future;
+    try {
+      return await future;
+    } finally {
+      if (identical(s.backupFuture, future)) s.backupFuture = null;
+    }
+  }
+
+  Future<String?> _findBackupInternal(_Session s, HlsVariant target) async {
+    final tried = <String>{};
+
+    // Swap+ phase: prefer alternate player types while retaining quality.
+    // If strict quality is disabled, allow the closest available variant.
+    if (swapPlusEnabled) {
+      final qualityCandidates = _orderedCandidates(s, swapPlusCandidates);
+      final sameQuality = await _tryCandidates(
+        s,
+        target,
+        qualityCandidates,
+        tried: tried,
+        requireSameResolution: preserveQuality,
+      );
+      if (sameQuality != null) return sameQuality;
+    }
+
+    // Classic Swap/VAFT phase is an independently configurable fallback.
+    if (classicSwapEnabled) {
+      final fallbackCandidates = _orderedCandidates(s, candidates);
+      final fallback = await _tryCandidates(
+        s,
+        target,
+        fallbackCandidates,
+        tried: tried,
+        requireSameResolution: false,
+      );
+      if (fallback != null) return fallback;
+    }
+
+    s.workingKey = null;
+    return null;
+  }
+
+  List<BackupCandidate> _orderedCandidates(
+    _Session session,
+    List<BackupCandidate> source,
+  ) => [
+    for (final candidate in source)
+      if (candidate.key == session.workingKey) candidate,
+    for (final candidate in source)
+      if (candidate.key != session.workingKey) candidate,
+  ];
+
+  Future<String?> _tryCandidates(
+    _Session session,
+    HlsVariant target,
+    List<BackupCandidate> candidates, {
+    required Set<String> tried,
+    required bool requireSameResolution,
+  }) async {
+    for (final candidate in candidates) {
+      final attemptKey =
+          '${candidate.key}/${requireSameResolution ? 'same' : 'fallback'}';
+      if (!tried.add(attemptKey)) continue;
       try {
-        var backup = s.backups[c.key];
+        var backup = session.backups[candidate.key];
         if (backup == null ||
             DateTime.now().difference(backup.fetchedAt) > _backupTtl) {
-          final url = await s.backupBuilder(s.login, c.platform, c.playerType);
-          final master = await _fetch(url, s.headers);
+          final url = await session.backupBuilder(
+            session.login,
+            candidate.platform,
+            candidate.playerType,
+          );
+          final master = await _fetch(url, session.headers);
           if (master.status != HttpStatus.ok) {
-            s.backups.remove(c.key);
+            session.backups.remove(candidate.key);
             continue;
           }
-          backup = _BackupMaster(parseMasterVariants(master.body, url));
-          s.backups[c.key] = backup;
+          final variants = parseMasterVariants(master.body, url);
+          if (variants.isEmpty) {
+            session.backups.remove(candidate.key);
+            continue;
+          }
+          backup = _BackupMaster(variants);
+          session.backups[candidate.key] = backup;
         }
-        final match = pickMatchingVariant(backup.variants, target);
+
+        final match = requireSameResolution
+            ? pickSameResolutionVariant(backup.variants, target)
+            : pickMatchingVariant(backup.variants, target);
         if (match == null) continue;
-        final media = await _fetch(match.uri, s.headers);
+
+        final media = await _fetch(match.uri, session.headers);
         if (media.status != HttpStatus.ok) {
-          s.backups.remove(c.key);
+          session.backups.remove(candidate.key);
           continue;
         }
         if (isAdPlaylist(media.body)) continue;
-        s.workingKey = c.key;
+
+        session.workingKey = candidate.key;
         return media.body;
       } catch (_) {
-        s.backups.remove(c.key);
+        // One failed player type must not prevent trying the remaining types.
+        session.backups.remove(candidate.key);
       }
     }
-    s.workingKey = null;
     return null;
   }
 

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:frosty/apis/firebase_performance_interceptor.dart';
+import 'package:xtrafrosty/apis/firebase_performance_interceptor.dart';
 
 /// Centralized Dio client configuration with interceptors and error handling
 class DioClient {
@@ -17,7 +17,7 @@ class DioClient {
       ), // Allow for larger API responses
       sendTimeout: const Duration(seconds: 10), // Reasonable for uploads
       headers: {
-        'User-Agent': 'Frosty (Flutter Twitch Client)',
+        'User-Agent': 'xtrafrosty (Flutter Twitch Client)',
         'Accept': 'application/json',
         'Content-Type': 'application/json',
         'Connection': 'keep-alive', // Enable connection reuse

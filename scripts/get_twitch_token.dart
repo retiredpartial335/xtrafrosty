@@ -8,7 +8,7 @@
 // Then long-press the Anonymous account tile in the app to log in.
 import 'dart:io';
 
-import 'package:frosty/utils/twitch_oauth_scopes.dart';
+import 'package:xtrafrosty/utils/twitch_oauth_scopes.dart';
 
 const redirectUri = 'https://twitch.tv/login';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Custom scrollbar with consistent Frosty styling across the app.
+/// Custom scrollbar with consistent xtrafrosty styling across the app.
 ///
 /// This widget wraps [RawScrollbar] with optimized defaults for appearance
 /// and behavior. Use [padding] to offset the scrollbar from UI elements
