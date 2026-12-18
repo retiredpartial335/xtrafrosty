@@ -1,91 +1,104 @@
-<p align="center">
-  <img src="./docs/assets/branding/hero.svg" alt="xtrafrosty — a cleaner twitch client for android" width="100%" />
-</p>
-<p align="center">
-  <a href="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/retiredpartial335/xtrafrosty" /></a>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/retiredpartial335/xtrafrosty" /></a>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/retiredpartial335/xtrafrosty" /></a>
-</p>
+# xtrafrosty
 
-<p align="center">
-  <img src="./assets/xtrafrosty-showcase.gif" alt="xtrafrosty app showcase" width="100%" />
-  <br />
-  <small>↑ these are old screenshots, ui looks better now</small>
-</p>
+<img src="docs/icon.png" align="left" width="110"/>
+
+**xtrafrosty** is a Twitch player and browser for **Android TV and Mobile** (phones & tablets), derived from [XtraPlus](https://github.com/razeNFR/XtraPlus), itself built on [Xtra](https://github.com/crackededed/Xtra).
+One single APK adapts automatically to your device — bringing a dedicated remote-first **Android TV** interface and a modernized Material 3 **Mobile** interface, with a built-in ad blocker (**Swap+**, **Swap / VAFT**, **VOD** & proxies), streams up to **1440p60 / 4K**, multi-stream up to 6 channels on TV, live DVR rewind, and much more.
+
+<br clear="left"/>
+
+[![Windows Desktop](https://img.shields.io/badge/Windows-XtraPlus%20Desktop-0078D6?logo=windows&logoColor=white)](https://github.com/razeNFR/XtraPlus-Desktop)
+
+### XtraPlus Ecosystem
+
+| Platform | Repository | Description |
+|---|---|---|
+| 📱📺 **Android Mobile & TV** | [**XtraPlus**](https://github.com/razeNFR/XtraPlus) *(current)* | Native Android phone, tablet & Android TV client |
+| 💻 **Windows (PC)** | [**XtraPlus Desktop**](https://github.com/razeNFR/XtraPlus-Desktop) | Native Windows client (adblock, 1440p/4K, multi-stream, popout windows, full chat) |
+
+| TV Home | Mobile Home |
+| :---: | :---: |
+| <img src="docs/screenshots/home.jpg" width="580"/> | <img src="docs/screenshots/mobile_home.jpg" width="160"/> |
 
 ## Download
 
-The latest development APK is uploaded as the `xtrafrosty-apk` artifact from [GitHub Actions](https://github.com/retiredpartial335/xtrafrosty/actions/workflows/build-apk.yml).
+> **Android TV / Fire TV quick install (Downloader app):** enter code **`8750269`** (`aftv.news/8750269`) to always download the latest XtraPlus APK automatically.
 
-Development builds are debug-signed when no upload keystore is configured. Do not install them over an APK signed with a different key.
+Or grab the APK directly from the [Releases](https://github.com/razeNFR/XtraPlus/releases/latest) page:
 
-## Why
-
-The official Twitch mobile app doesn't support emotes from [7TV](https://chrome.google.com/webstore/detail/7tv/ammjkodgmmoknidbanneddgankgfejfh), [BetterTTV (BTTV)](https://chrome.google.com/webstore/detail/betterttv/ajopnjidmegmdimjlfnijceegpefgped), and [FrankerFaceZ (FFZ)](https://chrome.google.com/webstore/detail/frankerfacez/fadndhdgpmmaapbmfcknlfgcflmmmieb) — third-party extensions for Twitch used by millions. As a result, only emote text names are rendered rather than their actual image or GIF, making the chat unreadable in many channels.
+- **On Android TV**: open the **Downloader** app and enter code **`8750269`** (allow installing unknown apps when prompted), or install from a computer with `adb install XtraPlus-latest.apk`.
+- **On Mobile**: download and open the APK directly on your phone or tablet.
+- **Note**: **XtraPlus** keeps its own package ID (`com.github.razenfr.xtratv`), so it installs alongside the original Xtra and upgrades seamlessly over previous Xtra TV versions without losing your accounts or settings. If an uncertified Android TV box opens in mobile mode (or vice-versa), you can switch manually in **Settings → Interface → Interface mode**.
 
 ## Features
 
-- Support for 7TV, BetterTTV, and FrankerFaceZ emotes and badges
-- Browse followed streams, top streams, and top categories
-- Autocomplete for emotes and user mentions
-- Light, dark, and black (OLED) themes
-- Search for channels and categories
-- See and filter chatters in a channel
-- Local chat user message history
-- Theater and fullscreen mode
-- Watch live streams with chat
-- Picture-in-picture mode
-- Block and report users
-- Emote menu
-- Sleep timer
-- And more...
+### Shared (Android TV & Mobile)
+- **Built-in Ad Blocker (`Swap+`, `Swap / VAFT`, `VOD` & Proxies)**: Smooth 1080p60 ad replacement inside the main player (`Swap+`), **1440p / 4K (HEVC / AV1)** ad-free playback via classic backup swap (`Swap / VAFT`) or active live VOD (`VOD`), and custom/public HTTP, HTTPS & SOCKS proxy support with automatic fallback.
+- **Up to 1440p60 - 4K (Enhanced Broadcasting)**: Plays the highest available stream quality automatically on Wi-Fi / Ethernet, with **audio normalization** and **DMCA-muted VOD audio recovery**.
+- **Live DVR & Sub-only VODs**: Rewind any live broadcast on the timeline and jump straight back to live, watch subscriber-only VODs, and sync your watch history.
+- **Multi-Account Support & Backup**: Switch between multiple Twitch accounts (or browse anonymously), and back up/restore settings locally or over Wi-Fi via QR code.
 
-## Ad blocking
+### Made for Android TV
+- **Remote-first TV UI**: Leanback side menu, home rows of live channels and categories, instant ad-free live video previews inside focused cards, custom ambient colors & wallpapers, voice search, and quick D-pad actions.
+- **Multi-stream & Picture-in-Picture**: Watch up to **4 live streams at once** (side-by-side, 2×2 grid, or Focus mode) with chats, same-category suggestions, live search, and per-stream audio controls, or open a second stream in a floating PiP window.
+- **Customizable TV Chat & QR Companion**: Display chat as an overlay, side panel, or bottom ticker (with voice dictation), or scan a QR code to read and send chat messages directly from your phone over Wi-Fi.
+- **Display Frame Rate Matching & Instant Zapping**: Automatic refresh rate switching and instant channel switching with D-pad Left / Right or Channel Up / Down.
 
-xtrafrosty's HLS ad-blocking pipeline tries Classic Swap recovery and can clean
-identified ad segments if a clean backup is unavailable. Live VOD and public
-proxy fallback are optional; public proxies are off by default because they
-send playback requests through third parties. See the [adblock documentation](docs/ADBLOCK.md).
+### Modernized Mobile Experience
+- **Material 3 Mobile UI**: Clean Dark, **AMOLED** (pure black), Light, and Dynamic themes paired with an independent **Accent color** (tinting streamer names, switches, tabs, navigation bar, and a subtle top ambient glow).
+- **Touch-First Controls**: Modernized player HUD with quality/viewer/uptime pills, **Live DVR rewind**, native Material 3 Bottom Sheets (Accounts, Adblock & Proxies, Polls, Channel Points, Stats), long-press quick actions everywhere, and uninterrupted playback when browsing settings or switching apps.
+- **Chromecast / Google Cast**: Send live streams and clips to a Chromecast or Google Cast TV and use the phone as the remote, with chat; playback continues on the TV with an in-app mini controller after closing the player.
 
-<p align="center">
-  <img src="./docs/assets/screenshots/adblock-settings.png" alt="Older xtrafrosty ad-blocking settings screen" width="320" />
-  <br />
-  <small>Older settings UI; Swap+ and strict-quality controls shown here are no longer available.</small>
-</p>
+## Log in
 
-## Branding
+- **Code Login (`twitch.tv/activate`)**: Required for **Channel Points** (auto-claim & custom rewards), **Twitch Drops** (auto-claim & manual claim), **Polls**, **Predictions**, and **Clip creation**.
+- **Web Login (Twitch login page)**: Required for **1440p / 4K (Enhanced Broadcasting)** live streams.
+- **Best setup**: Sign in with **both** methods on the same account (on TV or Mobile via the account avatar / Settings → Accounts) to unlock every feature at once.
 
-The default app accent is `#4A77C2`. The app icon uses the snowflake mark from
-the [xtrafrosty brand guide](BRAND.md).
+## 1440p - 4K (Enhanced Broadcasting)
 
-## Development setup
+Twitch only serves 1440p - 4K streams to its website client with a logged-in account. To enable them:
+1. Log in with your Twitch account using the **Twitch login page** in the app (code login alone does not grant 1440p - 4K).
+2. Public proxies and **Swap+** cap at 1080p60: use **Swap / VAFT** or **VOD** adblock mode, or your own 1440p-capable proxy.
+3. Keep **"Include token for streams"** enabled (default).
+4. Your device must support **H.265 (HEVC)** or **AV1** hardware decoding.
 
-1. [Install Flutter](https://docs.flutter.dev/get-started/install).
+## Screenshots
 
-2. Clone this repo:
+### Android TV
 
-   ```bash
-   git clone https://github.com/retiredpartial335/xtrafrosty.git
-   ```
+| | |
+|:-:|:-:|
+| ![Side menu](docs/screenshots/menu.jpg) | ![Home](docs/screenshots/home.jpg) |
+| Leanback side menu | Home with rows and live preview |
+| ![Player](docs/screenshots/player.jpg) | ![Multi-stream](docs/screenshots/multistream.jpg) |
+| Player with HUD and chat overlay | Multi-stream (up to 6 streams) |
+| ![Games](docs/screenshots/games.jpg) | ![Category](docs/screenshots/category.jpg) |
+| Games | Category with live preview |
 
-3. Go to the [Twitch dev console](https://dev.twitch.tv/login) and register a public application. Add `https://localhost/` as its OAuth redirect URL. The current mobile login flow needs the **Client ID**, not a client secret.
+### Mobile
 
-4. Copy `.env.example` to `.env` and set `CLIENT_ID` and `TWITCH_REDIRECT_URI` to match the application you registered. Leave `SECRET` blank for normal app login:
+| | | | |
+|:-:|:-:|:-:|:-:|
+| ![Mobile Home](docs/screenshots/mobile_home.jpg) | ![Mobile Player](docs/screenshots/mobile_player.jpg) | ![Mobile Channel](docs/screenshots/mobile_channel.jpg) | ![Mobile Settings](docs/screenshots/mobile_settings.jpg) |
+| Popular & Following | Player, DVR & Chat | Channel page & VODs | Modernized Settings |
 
-   ```bash
-   cp .env.example .env
-   ```
+## Deep Links & Automation
 
-5. Run `flutter pub get` to fetch all the dependencies.
+XtraPlus can open live streams, channel pages, VODs (with timestamps), clips, and categories directly from ADB, Home Assistant, tvQuickActions, or custom launchers. See [**docs/deeplinks.md**](docs/deeplinks.md) for all supported URLs and examples.
 
-6. Choose an emulator or device and run the app! The included VS Code launch configurations will automatically read your `.env` file.
+## Building
 
-7. (Optional) Run `dart run scripts/get_twitch_token.dart` to generate a user auth token for emulator testing. Tap the **Anonymous** account tile in the app to open the device-code login flow.
+```bash
+./gradlew assembleRelease
+```
+The APK is generated in `app/build/outputs/apk/release/`.
 
-> [!IMPORTANT]
-> xtrafrosty uses [MobX](https://mobx.netlify.app/) for state management. Please refer to the documentation about code generation, otherwise your changes within MobX stores may not be applied.
+## Credits
+
+XtraPlus is a fork of [Xtra](https://github.com/crackededed/Xtra) (originally by [AndreyAsadchy](https://github.com/AndreyAsadchy/Xtra)).
+The ad blocker follows the logic of the [VAFT userscript](https://github.com/pixeltris/TwitchAdSolutions).
 
 ## License
 
-xtrafrosty is licensed under [AGPL-3.0-or-later](LICENSE).
+XtraPlus is licensed under the [GNU Affero General Public License v3.0](LICENSE).

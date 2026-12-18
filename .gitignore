@@ -47,6 +47,15 @@ app.*.map.json
 # AGP 9 writes a problems report here even when the Gradle build dir is redirected
 /android/build/
 
+# Gradle and Android build artifacts
+.gradle/
+local.properties
+.externalNativeBuild/
+.kotlin/
+*.apk
+*.ap_
+*.dex
+
 # Folder containing random testing files
 random/
 
