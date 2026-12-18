@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/assets/branding/hero.svg" alt="xtrafrosty — Streams, chats, and emotes, your way." width="100%" />
+  <img src="./docs/assets/branding/hero.svg" alt="xtrafrosty animated brand mark" width="100%" />
 </p>
 <h1 align="center">xtrafrosty</h1>
 <p align="center">Streams, chats, and emotes—your way.</p>
