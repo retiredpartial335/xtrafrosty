@@ -14,10 +14,11 @@ Purpose: dated rationale for current authentication and playback choices.
 
 ### Login flow
 
-- **Status:** WebView flow current; device-code flow in progress.
-- **Choice:** Keep the existing Twitch WebView OAuth flow.
-- **Why:** `AuthStore` implements its redirect-token handling; device-code login
-  is not implemented or verified. Device-code adoption is **TBD**.
+- **Status:** WebView and device-code flows implemented; verification pending.
+- **Choice:** Keep WebView OAuth and add device-code login using the public
+  Android flow used by XtraPlus.
+- **Why:** Device-code login avoids requiring users to enter a Client ID or
+  Client Secret. Validate on CI and a real Android device.
 - **See:** [`AUTH.md`](AUTH.md).
 
 ### Ad recovery and parity

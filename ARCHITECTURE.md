@@ -20,6 +20,7 @@ providers.
 
 - Auth: `lib/screens/settings/stores/auth_store.dart`; see
   [`AUTH.md`](AUTH.md).
+- Device-code UI: `lib/screens/onboarding/twitch_device_login.dart`.
 - Helix request auth: `lib/apis/twitch_auth_interceptor.dart`.
 - Unauthorized handling: `lib/apis/unauthorized_interceptor.dart`.
 - Native video integration: `lib/screens/channel/video/native_video_store.dart`.
