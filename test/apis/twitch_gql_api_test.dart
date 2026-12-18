@@ -75,6 +75,23 @@ void main() {
 
       await api.executeQuery(body: body, authToken: '');
     });
+
+    test('uses the candidate client ID override when supplied', () async {
+      adapter.onPost(endpoint, (server) {
+        server.replyCallback(200, (requestOptions) {
+          expect(
+            requestOptions.headers['Client-ID'],
+            'android-player-client-id',
+          );
+          return {'data': {'__typename': 'Query'}};
+        });
+      }, data: body);
+
+      await api.executeQuery(
+        body: body,
+        clientIdOverride: 'android-player-client-id',
+      );
+    });
   });
 
   test('reads public live stream metadata for VOD ad blocking', () async {

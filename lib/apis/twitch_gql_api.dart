@@ -42,17 +42,24 @@ class TwitchGqlApi extends BaseApiClient {
   Future<JsonMap> executeQuery({
     required Map<String, dynamic> body,
     String? authToken,
+    String? clientIdOverride,
+    CancelToken? cancelToken,
     Map<String, String> additionalHeaders = const {},
   }) {
     final headers = <String, String>{
-      'Client-ID': twitchGqlClientId,
+      'Client-ID': clientIdOverride ?? twitchGqlClientId,
       'User-Agent': playbackUserAgent,
       if (authToken != null && authToken.isNotEmpty)
         'Authorization': 'OAuth $authToken',
       ...additionalHeaders,
     };
 
-    return post<JsonMap>('/gql', data: body, headers: headers);
+    return post<JsonMap>(
+      '/gql',
+      data: body,
+      headers: headers,
+      cancelToken: cancelToken,
+    );
   }
 
   /// Reads the current broadcast identifier and start time for live-VOD lookup.
@@ -98,6 +105,8 @@ class TwitchGqlApi extends BaseApiClient {
   Future<PlaybackAccessToken> getPlaybackAccessToken({
     required String login,
     String? authToken,
+    String? clientIdOverride,
+    CancelToken? cancelToken,
     String platform = 'web',
     String playerType = 'site',
   }) async {
@@ -113,6 +122,8 @@ class TwitchGqlApi extends BaseApiClient {
     Future<JsonMap> query(Map<String, Object> body) => executeQuery(
       body: body,
       authToken: authToken,
+      clientIdOverride: clientIdOverride,
+      cancelToken: cancelToken,
     );
 
     final response = await query({

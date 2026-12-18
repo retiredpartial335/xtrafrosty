@@ -19,11 +19,10 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
     setState(update);
     AdBlockProxy.instance.configure(
       enabled: settings.adBlockEnabled,
-      swapPlusEnabled: settings.adBlockSwapPlus,
       classicSwapEnabled: settings.adBlockClassicSwap,
-      preserveQuality: settings.adBlockPreserveQuality,
       stripOnFailure: settings.adBlockStripOnFailure,
       vodMode: settings.adBlockVodMode,
+      publicProxiesEnabled: settings.adBlockPublicProxies,
     );
   }
 
@@ -96,12 +95,12 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
               runSpacing: 7,
               children: [
                 _ModeChip(
-                  label: 'Swap+',
-                  active: enabled && settings.adBlockSwapPlus,
-                ),
-                _ModeChip(
                   label: 'Classic Swap',
                   active: enabled && settings.adBlockClassicSwap,
+                ),
+                _ModeChip(
+                  label: 'Public proxies',
+                  active: enabled && settings.adBlockPublicProxies,
                 ),
                 _ModeChip(
                   label: 'Live VOD',
@@ -125,41 +124,32 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
             const SizedBox(height: 8),
             const _GroupLabel('Recovery options'),
             _OptionTile(
-              icon: Icons.high_quality_rounded,
-              title: 'Swap+ quality matching',
-              subtitle: 'Try the same resolution before using classic Swap.',
-              value: settings.adBlockSwapPlus,
-              enabled: enabled,
-              onChanged: (value) =>
-                  _update(() => settings.adBlockSwapPlus = value),
-            ),
-            _OptionTile(
               icon: Icons.swap_horiz_rounded,
-              title: 'Classic Swap fallback',
-              subtitle:
-                  'Try broader player types if Swap+ cannot recover playback.',
+              title: 'Classic Swap recovery',
+              subtitle: 'Try Twitch player profiles in priority order.',
               value: settings.adBlockClassicSwap,
               enabled: enabled,
               onChanged: (value) =>
                   _update(() => settings.adBlockClassicSwap = value),
             ),
             _OptionTile(
-              icon: Icons.lock_clock_rounded,
-              title: 'Strict quality matching',
-              subtitle: 'Do not switch to a different resolution during recovery.',
-              value: settings.adBlockPreserveQuality,
-              enabled: enabled,
-              onChanged: (value) =>
-                  _update(() => settings.adBlockPreserveQuality = value),
-            ),
-            _OptionTile(
               icon: Icons.cleaning_services_rounded,
               title: 'Clean ad segments on failure',
-              subtitle: 'Remove identified ad segments if both Swap attempts fail.',
+              subtitle: 'Remove marked ad segments when no clean backup is available.',
               value: settings.adBlockStripOnFailure,
               enabled: enabled,
               onChanged: (value) =>
                   _update(() => settings.adBlockStripOnFailure = value),
+            ),
+            _OptionTile(
+              icon: Icons.public_rounded,
+              title: 'Allow public proxy fallback',
+              subtitle:
+                  'Third-party proxies can see the channel and your network request. Off by default.',
+              value: settings.adBlockPublicProxies,
+              enabled: enabled,
+              onChanged: (value) =>
+                  _update(() => settings.adBlockPublicProxies = value),
             ),
             Divider(color: colors.outlineVariant.withValues(alpha: .45), height: 1),
             const SizedBox(height: 8),
@@ -187,8 +177,9 @@ class _AdBlockSettingsState extends State<AdBlockSettings> {
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      'Swap+ and classic Swap are configurable recovery steps. '
-                      'Live VOD can add about 30 seconds of delay and falls '
+                      'Classic Swap tries Twitch player profiles first. Public '
+                      'proxies are optional and involve a third party. Live VOD '
+                      'can add about 30 seconds of delay and falls '
                       'back to Swap when Twitch has not published its DVR '
                       'playlist yet.',
                       style: theme.textTheme.bodySmall?.copyWith(

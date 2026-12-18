@@ -7,7 +7,8 @@ A concise guide to the visual identity and voice used across xtrafrosty material
 - Tagline: **a cleaner twitch client for android**
 
 ## Palette
-- Frost violet: `#9146FF` — current default app accent.
+- Frost violet: `#9146FF` — logo gradient highlight.
+- Frost blue: `#4A77C2` — default app accent.
 - Snow: `#F8F8F8` — current light app background.
 - Ink: `#000000` — current dark app background.
 - Ice blue: `#BFEAFF` — decorative highlight; use sparingly.

@@ -58,6 +58,7 @@ void main() {
 #EXT-X-TARGETDURATION:2
 #EXT-X-MEDIA-SEQUENCE:100
 #EXT-X-KEY:METHOD=AES-128,URI="key.bin"
+#EXT-X-MAP:URI="init.mp4"
 #EXT-X-DATERANGE:ID="stitched-ad-1",CLASS="twitch-stitched-ad"
 #EXTINF:2.000,Amazon
 https://x/ad1.ts
@@ -70,7 +71,52 @@ https://x/live1.ts''';
     expect(out, isNot(contains('ad1.ts')));
     expect(out, isNot(contains('stitched-ad')));
     expect(out, contains('#EXT-X-KEY:'));
+    expect(out, contains('#EXT-X-MAP:'));
     expect(out, contains('#EXT-X-PROGRAM-DATE-TIME:'));
     expect(out, contains('#EXT-X-DISCONTINUITY'));
+  });
+
+  test('advances media sequence when leading ad segments are removed', () {
+    const ad = '''#EXTM3U
+#EXT-X-MEDIA-SEQUENCE:100
+#EXTINF:2.000,Amazon
+https://x/ad1.ts
+#EXTINF:2.000,live
+https://x/live1.ts''';
+
+    final out = stripAdSegments(ad);
+
+    expect(out, contains('#EXT-X-MEDIA-SEQUENCE:101'));
+    expect(out, isNot(contains('ad1.ts')));
+    expect(out, contains('live1.ts'));
+  });
+
+  test('prepares growing Twitch DVR playlists with a 32-second live offset', () {
+    const playlist = '''#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-PLAYLIST-TYPE:EVENT
+#EXT-X-START:TIME-OFFSET=-5
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:20
+#EXT-X-KEY:METHOD=AES-128,URI="key.bin"
+#EXT-X-MAP:URI="init.mp4"
+#EXTINF:10.0,
+segment.ts''';
+
+    final prepared = prepareLiveVodPlaylist(playlist);
+
+    expect(prepared, isNot(contains('#EXT-X-PLAYLIST-TYPE:EVENT')));
+    expect(prepared, contains('#EXT-X-START:TIME-OFFSET=-32.0,PRECISE=YES'));
+    expect(prepared, contains('#EXT-X-KEY:METHOD=AES-128,URI="key.bin"'));
+    expect(prepared, contains('#EXT-X-MAP:URI="init.mp4"'));
+    expect(prepared, contains('segment.ts'));
+  });
+
+  test('does not rewrite completed DVR playlists', () {
+    const playlist = '''#EXTM3U
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXT-X-ENDLIST''';
+
+    expect(prepareLiveVodPlaylist(playlist), playlist);
   });
 }

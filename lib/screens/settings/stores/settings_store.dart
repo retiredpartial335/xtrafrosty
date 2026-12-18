@@ -11,17 +11,27 @@ class SettingsStore extends _SettingsStoreBase with _$SettingsStore {
 
   factory SettingsStore.fromJson(Map<String, dynamic> json) {
     final store = _$SettingsStoreFromJson(json);
+    if (json['accentColor'] == null) {
+      store.accentColor = _SettingsStoreBase.defaultAccentColor;
+    }
+    // Keep retired controls only for compatibility with saved settings.
+    store.adBlockSwapPlus = false;
+    store.adBlockPreserveQuality = false;
+    store.adBlockPublicProxies = json['adBlockPublicProxies'] == true;
     store._migrateNativePlayerDefault();
     return store;
   }
-  Map<String, dynamic> toJson() => _$SettingsStoreToJson(this);
+  Map<String, dynamic> toJson() => {
+    ..._$SettingsStoreToJson(this),
+    'adBlockPublicProxies': adBlockPublicProxies,
+  };
 }
 
 abstract class _SettingsStoreBase with Store {
   // * General Settings
   // Theme defaults
   static const defaultThemeType = ThemeType.system;
-  static const defaultAccentColor = 0xff9146ff;
+  static const defaultAccentColor = 0xff4a77c2;
 
   // Stream card defaults
   static const defaultShowThumbnails = true;
@@ -73,11 +83,12 @@ abstract class _SettingsStoreBase with Store {
 
   // Built-in Twitch ad blocking defaults.
   static const defaultAdBlockEnabled = kAdBlockEnabled;
-  static const defaultAdBlockSwapPlus = true;
+  static const defaultAdBlockSwapPlus = false;
   static const defaultAdBlockClassicSwap = true;
   static const defaultAdBlockStripOnFailure = true;
-  static const defaultAdBlockPreserveQuality = true;
+  static const defaultAdBlockPreserveQuality = false;
   static const defaultAdBlockVodMode = false;
+  static const defaultAdBlockPublicProxies = false;
 
   static const defaultShowOverlay = true;
   static const defaultToggleableOverlay = false;
@@ -126,6 +137,14 @@ abstract class _SettingsStoreBase with Store {
   @observable
   var adBlockPreserveQuality = defaultAdBlockPreserveQuality;
 
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final Observable<bool> _adBlockPublicProxies = Observable(
+    defaultAdBlockPublicProxies,
+  );
+
+  bool get adBlockPublicProxies => _adBlockPublicProxies.value;
+  set adBlockPublicProxies(bool value) => _adBlockPublicProxies.value = value;
+
   /// 5.2.0 made native the default. 5.1.0 already wrote
   /// `useNativePlayer: false` into saved settings, so a Dart default
   /// change alone would leave existing installs on WebView.
@@ -164,6 +183,7 @@ abstract class _SettingsStoreBase with Store {
     adBlockClassicSwap = defaultAdBlockClassicSwap;
     adBlockStripOnFailure = defaultAdBlockStripOnFailure;
     adBlockPreserveQuality = defaultAdBlockPreserveQuality;
+    adBlockPublicProxies = defaultAdBlockPublicProxies;
 
     showOverlay = defaultShowOverlay;
     toggleableOverlay = defaultToggleableOverlay;

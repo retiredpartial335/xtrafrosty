@@ -10,6 +10,7 @@ void main() {
       'adBlockSwapPlus': true,
       'adBlockClassicSwap': false,
       'adBlockVodMode': false,
+      'adBlockPublicProxies': false,
     });
 
     await tester.pumpWidget(
@@ -22,14 +23,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Swap+ · ON'), findsOneWidget);
     expect(find.text('Classic Swap · OFF'), findsOneWidget);
+    expect(find.text('Public proxies · OFF'), findsOneWidget);
     expect(find.text('Live VOD · OFF'), findsOneWidget);
     expect(find.text('Enable ad blocking'), findsOneWidget);
-    expect(find.text('Swap+ quality matching'), findsOneWidget);
-    expect(find.text('Classic Swap fallback'), findsOneWidget);
-    expect(find.text('Strict quality matching'), findsOneWidget);
+    expect(find.text('Classic Swap recovery'), findsOneWidget);
     expect(find.text('Clean ad segments on failure'), findsOneWidget);
+    expect(find.text('Allow public proxy fallback'), findsOneWidget);
     expect(find.text('Live VOD mode'), findsOneWidget);
   });
 }

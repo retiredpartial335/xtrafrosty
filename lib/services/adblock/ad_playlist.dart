@@ -179,6 +179,7 @@ String stripAdSegments(String playlist) {
   final lines = playlist.split('\n');
   final out = <String>[];
   var liveSegments = 0;
+  var leadingAdSegments = 0;
   var skipSegmentUri = false;
 
   for (final raw in lines) {
@@ -212,6 +213,7 @@ String stripAdSegments(String playlist) {
 
     // A URI immediately following EXTINF is the segment itself.
     if (skipSegmentUri) {
+      if (liveSegments == 0) leadingAdSegments++;
       skipSegmentUri = false;
       continue;
     }
@@ -221,5 +223,64 @@ String stripAdSegments(String playlist) {
   // Never return an empty/broken playlist: if the marker format changed,
   // leave the original untouched rather than making playback worse.
   if (liveSegments == 0) return playlist;
+
+  if (leadingAdSegments > 0) {
+    const sequenceTag = '#EXT-X-MEDIA-SEQUENCE:';
+    var hasSequenceTag = false;
+    for (var i = 0; i < out.length; i++) {
+      final trimmed = out[i].trim();
+      if (!trimmed.startsWith(sequenceTag)) continue;
+      hasSequenceTag = true;
+      final sequence = int.tryParse(trimmed.substring(sequenceTag.length));
+      if (sequence != null) {
+        out[i] = '$sequenceTag${sequence + leadingAdSegments}';
+      }
+      break;
+    }
+    if (!hasSequenceTag) {
+      final headerIndex = out.indexWhere((line) => line.trim() == '#EXTM3U');
+      out.insert(
+        headerIndex < 0 ? 0 : headerIndex + 1,
+        '$sequenceTag$leadingAdSegments',
+      );
+    }
+  }
+
+  return out.join('\n');
+}
+
+/// Rewrites a growing Twitch DVR event playlist for live playback.
+String prepareLiveVodPlaylist(String playlist) {
+  if (playlist.split('\n').any((line) => line.trim() == '#EXT-X-ENDLIST')) {
+    return playlist;
+  }
+
+  final lines = playlist.split('\n');
+  final out = <String>[];
+  var hasStart = false;
+  var insertedStart = false;
+
+  for (final line in lines) {
+    final trimmed = line.trim();
+    if (trimmed.startsWith('#EXT-X-PLAYLIST-TYPE:')) continue;
+    if (trimmed.startsWith('#EXT-X-START:')) {
+      if (!insertedStart) {
+        out.add('#EXT-X-START:TIME-OFFSET=-32.0,PRECISE=YES');
+        insertedStart = true;
+      }
+      hasStart = true;
+      continue;
+    }
+
+    out.add(line);
+    if (!insertedStart && trimmed == '#EXTM3U') {
+      out.add('#EXT-X-START:TIME-OFFSET=-32.0,PRECISE=YES');
+      insertedStart = true;
+    }
+  }
+
+  if (!hasStart && !insertedStart) {
+    out.insert(0, '#EXT-X-START:TIME-OFFSET=-32.0,PRECISE=YES');
+  }
   return out.join('\n');
 }

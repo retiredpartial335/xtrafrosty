@@ -10,6 +10,8 @@
 
 <p align="center">
   <img src="./assets/xtrafrosty-showcase.gif" alt="xtrafrosty app showcase" width="100%" />
+  <br />
+  <small>↑ these are old screenshots, ui looks better now</small>
 </p>
 
 ## Download
@@ -38,6 +40,24 @@ The official Twitch mobile app doesn't support emotes from [7TV](https://chrome.
 - Emote menu
 - Sleep timer
 - And more...
+
+## Ad blocking
+
+xtrafrosty's HLS ad-blocking pipeline tries Classic Swap recovery and can clean
+identified ad segments if a clean backup is unavailable. Live VOD and public
+proxy fallback are optional; public proxies are off by default because they
+send playback requests through third parties. See the [adblock documentation](docs/ADBLOCK.md).
+
+<p align="center">
+  <img src="./docs/assets/screenshots/adblock-settings.png" alt="Older xtrafrosty ad-blocking settings screen" width="320" />
+  <br />
+  <small>Older settings UI; Swap+ and strict-quality controls shown here are no longer available.</small>
+</p>
+
+## Branding
+
+The default app accent is `#4A77C2`. The app icon uses the snowflake mark from
+the [xtrafrosty brand guide](BRAND.md).
 
 ## Development setup
 

@@ -3,14 +3,18 @@ import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
 
 void main() {
   test('ad-block preferences default on and persist through settings JSON', () {
-    final settings = SettingsStore.fromJson({});
+    final settings = SettingsStore.fromJson({
+      'adBlockSwapPlus': true,
+      'adBlockPreserveQuality': true,
+    });
 
     expect(settings.adBlockEnabled, isTrue);
     expect(settings.adBlockVodMode, isFalse);
-    expect(settings.adBlockSwapPlus, isTrue);
+    expect(settings.adBlockSwapPlus, isFalse);
     expect(settings.adBlockClassicSwap, isTrue);
-    expect(settings.adBlockPreserveQuality, isTrue);
+    expect(settings.adBlockPreserveQuality, isFalse);
     expect(settings.adBlockStripOnFailure, isTrue);
+    expect(settings.adBlockPublicProxies, isFalse);
 
     settings.adBlockEnabled = false;
     settings.adBlockVodMode = true;
@@ -18,6 +22,7 @@ void main() {
     settings.adBlockClassicSwap = true;
     settings.adBlockPreserveQuality = false;
     settings.adBlockStripOnFailure = false;
+    settings.adBlockPublicProxies = true;
 
     final restored = SettingsStore.fromJson(settings.toJson());
     expect(restored.adBlockEnabled, isFalse);
@@ -26,5 +31,6 @@ void main() {
     expect(restored.adBlockClassicSwap, isTrue);
     expect(restored.adBlockPreserveQuality, isFalse);
     expect(restored.adBlockStripOnFailure, isFalse);
+    expect(restored.adBlockPublicProxies, isTrue);
   });
 }

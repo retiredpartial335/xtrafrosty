@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:better_native_video_player/better_native_video_player.dart';
+import 'package:dio/dio.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,6 +16,7 @@ import 'package:xtrafrosty/models/stream.dart';
 import 'package:xtrafrosty/screens/channel/video/chat_latency_sync.dart';
 import 'package:xtrafrosty/screens/channel/video/native_video_player_interface.dart';
 import 'package:xtrafrosty/screens/channel/video/stream_info_poller.dart';
+import 'package:xtrafrosty/screens/channel/video/video_stall_recovery_policy.dart';
 import 'package:xtrafrosty/screens/channel/video/video_timing_constants.dart';
 import 'package:xtrafrosty/screens/settings/stores/auth_store.dart';
 import 'package:xtrafrosty/screens/settings/stores/settings_store.dart';
@@ -193,11 +195,10 @@ abstract class NativeVideoStoreBase
     _disposeAdBlockSettingsReaction = autorun((_) {
       AdBlockProxy.instance.configure(
         enabled: settingsStore.adBlockEnabled,
-        swapPlusEnabled: settingsStore.adBlockSwapPlus,
         classicSwapEnabled: settingsStore.adBlockClassicSwap,
-        preserveQuality: settingsStore.adBlockPreserveQuality,
         stripOnFailure: settingsStore.adBlockStripOnFailure,
         vodMode: settingsStore.adBlockVodMode,
+        publicProxiesEnabled: settingsStore.adBlockPublicProxies,
       );
     });
 
@@ -423,30 +424,18 @@ abstract class NativeVideoStoreBase
 
     AdBlockProxy.instance.configure(
       enabled: settingsStore.adBlockEnabled,
-      swapPlusEnabled: settingsStore.adBlockSwapPlus,
       classicSwapEnabled: settingsStore.adBlockClassicSwap,
-      preserveQuality: settingsStore.adBlockPreserveQuality,
       stripOnFailure: settingsStore.adBlockStripOnFailure,
       vodMode: settingsStore.adBlockVodMode,
+      publicProxiesEnabled: settingsStore.adBlockPublicProxies,
     );
 
-    String? vodMaster;
+    Future<String?> Function()? vodMasterBuilder;
     if (settingsStore.adBlockEnabled && settingsStore.adBlockVodMode) {
-      try {
-        _adBlockVodResolver ??= AdBlockVodResolver(twitchGqlApi);
-        vodMaster = await _adBlockVodResolver!.resolveMasterPlaylist(
-          channelLogin: userLogin,
-        );
-        if (vodMaster == null) {
-          debugPrint(
-            'NativeVideoStore: live VOD unavailable; using Swap fallback',
-          );
-        }
-      } catch (e) {
-        debugPrint(
-          'NativeVideoStore: live VOD lookup failed; using Swap fallback: $e',
-        );
-      }
+      _adBlockVodResolver ??= AdBlockVodResolver(twitchGqlApi);
+      vodMasterBuilder = () => _adBlockVodResolver!.resolveMasterPlaylist(
+        channelLogin: userLogin,
+      );
     }
 
     if (settingsStore.adBlockEnabled) {
@@ -455,18 +444,22 @@ abstract class NativeVideoStoreBase
           login: userLogin,
           usherUrl: hlsUrl,
           headers: TwitchGqlApi.playbackHttpHeaders,
-          vodMaster: vodMaster,
-          backupUrlBuilder: (login, platform, playerType) async {
-            // Keep the same web-session identity for subscribers/Turbo users.
-            // Guest playback naturally passes null and stays anonymous.
-            final backupAuthToken = authStore.gqlToken;
+          vodMasterBuilder: vodMasterBuilder,
+          hasAuthToken: authStore.gqlToken?.isNotEmpty == true,
+          backupCandidateUrlBuilder:
+              (login, candidate, cancelToken) async {
+            final backupAuthToken = candidate.useAuthToken
+                ? authStore.gqlToken
+                : null;
             late final PlaybackAccessToken backupToken;
             try {
               backupToken = await twitchGqlApi.getPlaybackAccessToken(
                 login: login,
                 authToken: backupAuthToken,
-                platform: platform,
-                playerType: playerType,
+                clientIdOverride: candidate.clientIdOverride,
+                cancelToken: cancelToken,
+                platform: candidate.platform,
+                playerType: candidate.playerType,
               );
             } catch (error) {
               if (backupAuthToken == null || error is! UnauthorizedException) {
@@ -476,14 +469,16 @@ abstract class NativeVideoStoreBase
               // A stale web session must not prevent guest-style backup swap.
               backupToken = await twitchGqlApi.getPlaybackAccessToken(
                 login: login,
-                platform: platform,
-                playerType: playerType,
+                clientIdOverride: candidate.clientIdOverride,
+                cancelToken: cancelToken,
+                platform: candidate.platform,
+                playerType: candidate.playerType,
               );
             }
             return twitchGqlApi.buildHlsUrl(
               login: login,
               token: backupToken,
-              platform: platform,
+              platform: candidate.platform,
             );
           },
         );
@@ -636,7 +631,15 @@ abstract class NativeVideoStoreBase
     if (_initializing && state == PlayerActivityState.buffering) {
       _initializing = false;
     }
-    if (!_userPaused && !_initializing) _startStallRecoveryTimer();
+    if (shouldRunStallRecovery(
+      hasPlayedOnce: _hasPlayedOnce,
+      isLoading: _loading,
+      isStalled: _isStalled,
+      userPaused: _userPaused,
+      initializing: _initializing,
+    )) {
+      _startStallRecoveryTimer();
+    }
   }
 
   void _onPlayerError(Map<String, dynamic>? eventData) {
@@ -772,12 +775,13 @@ abstract class NativeVideoStoreBase
     _isQualitySwitching = false;
     _stallRecoveryTimer?.cancel();
 
-    // If the player auto-paused during startup/buffering before playing once,
-    // and the user didn't explicitly pause it, force resume and trigger recovery.
+    // If the player auto-paused before its first play, force resume. Stall
+    // recovery starts only after playback has actually begun.
     if (!_userPaused && !_hasPlayedOnce && !_initializing && _error == null) {
-      debugPrint('NativeVideoStore: auto-paused before first play, triggering play');
+      debugPrint(
+        'NativeVideoStore: auto-paused before first play, triggering play',
+      );
       _controller?.play();
-      _startStallRecoveryTimer();
     }
   }
 
@@ -791,9 +795,13 @@ abstract class NativeVideoStoreBase
 
   Future<void> _runStallRecovery() async {
     if (_disposed ||
-        (!_loading && !_isStalled) ||
-        _userPaused ||
-        _initializing) {
+        !shouldRunStallRecovery(
+          hasPlayedOnce: _hasPlayedOnce,
+          isLoading: _loading,
+          isStalled: _isStalled,
+          userPaused: _userPaused,
+          initializing: _initializing,
+        )) {
       return;
     }
 

@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:dio/dio.dart';
+import 'package:xtrafrosty/services/adblock/ad_block_policy.dart';
 import 'package:xtrafrosty/services/adblock/ad_playlist.dart';
 
 /// Builds a fully-formed Usher URL (with a fresh token) for the given
@@ -13,37 +16,11 @@ typedef BackupUsherUrlBuilder = Future<String> Function(
   String playerType,
 );
 
-/// A (platform, playerType) pair used to request an ad-free playlist.
-class BackupCandidate {
-  const BackupCandidate(this.platform, this.playerType);
-
-  final String platform;
-  final String playerType;
-
-  String get key => '$platform/$playerType';
-}
-
-/// Quality-preserving candidates are attempted first (the Swap+ phase).
-/// They are accepted only when Twitch offers the same resolution as the
-/// currently selected stream.
-const List<BackupCandidate> swapPlusCandidates = [
-  BackupCandidate('web', 'popout'),
-  BackupCandidate('web', 'embed'),
-  BackupCandidate('web', 'picture-by-picture'),
-  BackupCandidate('ios', 'site'),
-  BackupCandidate('ps5', 'site'),
-];
-
-/// Classic VAFT-style candidates. This phase can choose a nearby lower
-/// quality when no same-resolution backup is available.
-const List<BackupCandidate> defaultBackupCandidates = [
-  BackupCandidate('web', 'popout'),
-  BackupCandidate('web', 'embed'),
-  BackupCandidate('android', 'autoplay'),
-  BackupCandidate('web', 'picture-by-picture'),
-  BackupCandidate('ios', 'site'),
-  BackupCandidate('ps5', 'site'),
-];
+typedef BackupCandidateUrlBuilder = Future<String> Function(
+  String login,
+  BackupCandidate candidate,
+  CancelToken cancelToken,
+);
 
 class _Fetched {
   const _Fetched(this.status, this.body);
@@ -64,18 +41,27 @@ class _Session {
     required this.headers,
     required this.backupBuilder,
     required this.vodMaster,
+    required this.vodMasterBuilder,
+    required this.hasAuthToken,
   });
 
   final String login;
   final String usherUrl;
   final Map<String, String> headers;
-  final BackupUsherUrlBuilder backupBuilder;
-  final String? vodMaster;
+  final BackupCandidateUrlBuilder backupBuilder;
+  final Future<String?> Function()? vodMasterBuilder;
+  final bool hasAuthToken;
+  String? vodMaster;
+  bool masterUsesVod = false;
   List<HlsVariant> variants = const [];
   List<HlsVariant> fallbackVariants = const [];
+  List<HlsVariant> vodVariants = const [];
   final Map<String, _BackupMaster> backups = {};
-  String? workingKey;
+  final Map<String, CancelToken> backupTokens = {};
   Future<String?>? backupFuture;
+  Future<String?>? vodMasterFuture;
+  Timer? vodRetryTimer;
+  int vodUpgradeAttempts = 0;
 }
 
 /// Local HTTP proxy that sits between the native player and Twitch.
@@ -91,6 +77,7 @@ class AdBlockProxy {
   static final AdBlockProxy instance = AdBlockProxy._();
 
   static const Duration _timeout = Duration(seconds: 10);
+  static const Duration _backupSearchTimeout = Duration(seconds: 4);
   static const Duration _backupTtl = Duration(seconds: 90);
   static const int _maxSessions = 8;
 
@@ -99,31 +86,25 @@ class AdBlockProxy {
   HttpServer? _server;
   int _nextId = 0;
 
-  /// Candidates to try for classic VAFT-style backup playlists.
-  List<BackupCandidate> candidates = defaultBackupCandidates;
-
   /// Runtime preferences, configured from the persisted video settings.
   bool enabled = true;
-  bool swapPlusEnabled = true;
   bool classicSwapEnabled = true;
-  bool preserveQuality = true;
   bool stripOnFailure = true;
   bool vodMode = false;
+  bool publicProxiesEnabled = false;
 
   void configure({
     required bool enabled,
-    required bool swapPlusEnabled,
     required bool classicSwapEnabled,
-    required bool preserveQuality,
     required bool stripOnFailure,
     required bool vodMode,
+    bool publicProxiesEnabled = false,
   }) {
     this.enabled = enabled;
-    this.swapPlusEnabled = swapPlusEnabled;
     this.classicSwapEnabled = classicSwapEnabled;
-    this.preserveQuality = preserveQuality;
     this.stripOnFailure = stripOnFailure;
     this.vodMode = vodMode;
+    this.publicProxiesEnabled = publicProxiesEnabled;
   }
 
   Future<void> _ensureStarted() async {
@@ -138,20 +119,42 @@ class AdBlockProxy {
     required String login,
     required String usherUrl,
     required Map<String, String> headers,
-    required BackupUsherUrlBuilder backupUrlBuilder,
+    BackupUsherUrlBuilder? backupUrlBuilder,
+    BackupCandidateUrlBuilder? backupCandidateUrlBuilder,
     String? vodMaster,
+    Future<String?> Function()? vodMasterBuilder,
+    bool hasAuthToken = false,
   }) async {
+    if (backupUrlBuilder == null && backupCandidateUrlBuilder == null) {
+      throw ArgumentError(
+        'A backup URL builder is required for ad-block proxy sessions.',
+      );
+    }
     await _ensureStarted();
     final id = (_nextId++).toString();
+    final candidateBuilder =
+        backupCandidateUrlBuilder ??
+        (String login, BackupCandidate candidate, CancelToken _) =>
+            backupUrlBuilder!(login, candidate.platform, candidate.playerType);
     _sessions[id] = _Session(
       login: login,
       usherUrl: usherUrl,
       headers: headers,
-      backupBuilder: backupUrlBuilder,
+      backupBuilder: candidateBuilder,
       vodMaster: vodMaster,
+      vodMasterBuilder: vodMasterBuilder,
+      hasAuthToken: hasAuthToken,
     );
+    if (vodMode && vodMaster == null && vodMasterBuilder != null) {
+      _startVodMasterUpgrade(_sessions[id]!);
+    }
     while (_sessions.length > _maxSessions) {
-      _sessions.remove(_sessions.keys.first);
+      final removed = _sessions.remove(_sessions.keys.first);
+      removed?.vodRetryTimer?.cancel();
+      for (final token in removed?.backupTokens.values.toList() ??
+          const <CancelToken>[]) {
+        token.cancel('The playback session was evicted.');
+      }
     }
     return 'http://127.0.0.1:${_server!.port}/m/$id.m3u8';
   }
@@ -159,6 +162,12 @@ class AdBlockProxy {
   Future<void> stop() async {
     final server = _server;
     _server = null;
+    for (final session in _sessions.values) {
+      session.vodRetryTimer?.cancel();
+      for (final token in session.backupTokens.values.toList()) {
+        token.cancel('The ad-block proxy was stopped.');
+      }
+    }
     _sessions.clear();
     await server?.close(force: true);
   }
@@ -204,6 +213,10 @@ class AdBlockProxy {
     }
 
     session.variants = parseMasterVariants(master, session.usherUrl);
+    session.masterUsesVod = session.vodMaster != null;
+    if (session.masterUsesVod) {
+      session.vodVariants = session.variants;
+    }
     final port = _server!.port;
     final rewritten = rewriteMasterVariants(
       master,
@@ -224,51 +237,12 @@ class AdBlockProxy {
       return;
     }
     final target = session.variants[index];
-    final res = await _fetch(target.uri, session.headers);
-    if (session.vodMaster != null) {
-      if (res.status == HttpStatus.ok && !isAdPlaylist(res.body)) {
-        await _send(req, HttpStatus.ok, res.body);
-        return;
-      }
-
-      final fallbackTarget = pickMatchingVariant(
-        session.fallbackVariants,
-        target,
-      );
-      if (fallbackTarget != null) {
-        final fallback = await _fetch(fallbackTarget.uri, session.headers);
-        if (fallback.status == HttpStatus.ok &&
-            !isAdPlaylist(fallback.body)) {
-          await _send(req, HttpStatus.ok, fallback.body);
-          return;
-        }
-        if (fallback.status == HttpStatus.ok) {
-          final backup = await _findBackup(session, fallbackTarget);
-          if (backup != null) {
-            await _send(req, HttpStatus.ok, backup);
-            return;
-          }
-          await _send(
-            req,
-            HttpStatus.ok,
-            stripOnFailure ? stripAdSegments(fallback.body) : fallback.body,
-          );
-          return;
-        }
-      }
-
-      final backup = await _findBackup(session, fallbackTarget ?? target);
-      if (backup != null) {
-        await _send(req, HttpStatus.ok, backup);
-      } else if (res.status == HttpStatus.ok &&
-          stripOnFailure &&
-          isAdPlaylist(res.body)) {
-        await _send(req, HttpStatus.ok, stripAdSegments(res.body));
-      } else {
-        await _send(req, res.status, res.body);
-      }
+    if (vodMode) {
+      await _serveVodMedia(req, session, target);
       return;
     }
+
+    final res = await _fetch(target.uri, session.headers);
 
     if (res.status != HttpStatus.ok || !enabled || !isAdPlaylist(res.body)) {
       await _send(req, res.status, res.body);
@@ -285,123 +259,253 @@ class AdBlockProxy {
     }
   }
 
+  Future<void> _serveVodMedia(
+    HttpRequest req,
+    _Session session,
+    HlsVariant target,
+  ) async {
+    final vodTarget = session.masterUsesVod
+        ? target
+        : pickMatchingVariant(session.vodVariants, target);
+    if (vodTarget != null) {
+      final vod = await _fetch(vodTarget.uri, session.headers);
+      if (vod.status == HttpStatus.ok && !isAdPlaylist(vod.body)) {
+        await _send(req, HttpStatus.ok, prepareLiveVodPlaylist(vod.body));
+        return;
+      }
+    }
+
+    final fallbackTarget = session.masterUsesVod
+        ? pickMatchingVariant(session.fallbackVariants, target)
+        : target;
+    final fallback = await _fetch(
+      (fallbackTarget ?? target).uri,
+      session.headers,
+    );
+    if (fallback.status == HttpStatus.ok && !isAdPlaylist(fallback.body)) {
+      await _send(req, HttpStatus.ok, fallback.body);
+      return;
+    }
+
+    if (fallback.status == HttpStatus.ok && isAdPlaylist(fallback.body)) {
+      final backup = await _findBackup(session, fallbackTarget ?? target);
+      if (backup != null) {
+        await _send(req, HttpStatus.ok, backup);
+      } else {
+        await _send(
+          req,
+          HttpStatus.ok,
+          stripOnFailure ? stripAdSegments(fallback.body) : fallback.body,
+        );
+      }
+      return;
+    }
+
+    await _send(req, fallback.status, fallback.body);
+  }
+
   Future<String?> _findBackup(_Session s, HlsVariant target) async {
     // Player playlist refreshes can overlap. Share one recovery attempt per
     // session instead of issuing a burst of duplicate token/playlist requests.
     final pending = s.backupFuture;
     if (pending != null) return pending;
 
-    final future = _findBackupInternal(s, target);
+    final attempt = _findBackupInternal(s, target);
+    final future = attempt.timeout(
+      _backupSearchTimeout,
+      onTimeout: () {
+        for (final token in s.backupTokens.values.toList()) {
+          token.cancel('Backup search exceeded its time budget.');
+        }
+        s.backupTokens.clear();
+        return null;
+      },
+    );
     s.backupFuture = future;
-    try {
-      return await future;
-    } finally {
+    void clearPending() {
       if (identical(s.backupFuture, future)) s.backupFuture = null;
     }
+    unawaited(
+      future.then<void>(
+        (_) => clearPending(),
+        onError: (Object _, StackTrace __) => clearPending(),
+      ),
+    );
+    return future;
   }
 
   Future<String?> _findBackupInternal(_Session s, HlsVariant target) async {
-    final tried = <String>{};
-
-    // Swap+ phase: prefer alternate player types while retaining quality.
-    // If strict quality is disabled, allow the closest available variant.
-    if (swapPlusEnabled) {
-      final qualityCandidates = _orderedCandidates(s, swapPlusCandidates);
-      final sameQuality = await _tryCandidates(
-        s,
-        target,
-        qualityCandidates,
-        tried: tried,
-        requireSameResolution: true,
-      );
-      if (sameQuality != null) return sameQuality;
+    if (!classicSwapEnabled) return null;
+    final candidates = buildClassicSwapCandidates(
+      hasAuthToken: s.hasAuthToken,
+      includePublicProxies: publicProxiesEnabled,
+      channelLogin: s.login,
+    );
+    final winner = BackupWinnerMemory.current();
+    final ordered = prioritizeBackupCandidates(
+      candidates,
+      winnerKey: winner?.key,
+      winnerIsProxy: winner?.isProxy ?? false,
+    );
+    final result = await probeBackupCandidates<String>(
+      ordered,
+      (candidate) => _tryCandidate(s, target, candidate),
+      onCancel: (candidate) =>
+          s.backupTokens.remove(candidate.key)?.cancel(
+            'A higher-priority backup candidate was selected.',
+          ),
+    );
+    if (result == null) {
+      return null;
     }
-
-    // Classic Swap/VAFT is the fallback when the quality-preserving phase fails.
-    if (classicSwapEnabled) {
-      final fallbackCandidates = _orderedCandidates(s, candidates);
-      final fallback = await _tryCandidates(
-        s,
-        target,
-        fallbackCandidates,
-        tried: tried,
-        requireSameResolution: preserveQuality,
-      );
-      if (fallback != null) return fallback;
-    }
-
-    s.workingKey = null;
-    return null;
+    BackupWinnerMemory.remember(result.candidate);
+    return result.value;
   }
 
-  List<BackupCandidate> _orderedCandidates(
-    _Session session,
-    List<BackupCandidate> source,
-  ) => [
-    for (final candidate in source)
-      if (candidate.key == session.workingKey) candidate,
-    for (final candidate in source)
-      if (candidate.key != session.workingKey) candidate,
-  ];
-
-  Future<String?> _tryCandidates(
+  Future<String?> _tryCandidate(
     _Session session,
     HlsVariant target,
-    List<BackupCandidate> candidates, {
-    required Set<String> tried,
-    required bool requireSameResolution,
-  }) async {
-    for (final candidate in candidates) {
-      final attemptKey =
-          '${candidate.key}/${requireSameResolution ? 'same' : 'fallback'}';
-      if (!tried.add(attemptKey)) continue;
-      try {
-        var backup = session.backups[candidate.key];
-        if (backup == null ||
-            DateTime.now().difference(backup.fetchedAt) > _backupTtl) {
-          final url = await session.backupBuilder(
-            session.login,
-            candidate.platform,
-            candidate.playerType,
-          );
-          final master = await _fetch(url, session.headers);
-          if (master.status != HttpStatus.ok) {
-            session.backups.remove(candidate.key);
-            continue;
-          }
-          final variants = parseMasterVariants(master.body, url);
-          if (variants.isEmpty) {
-            session.backups.remove(candidate.key);
-            continue;
-          }
-          backup = _BackupMaster(variants);
-          session.backups[candidate.key] = backup;
+    BackupCandidate candidate,
+  ) async {
+    final cancelToken = CancelToken();
+    session.backupTokens[candidate.key] = cancelToken;
+    try {
+      if (candidate.isProxy) {
+        final response = await _fetch(
+          candidate.proxyUrl!,
+          session.headers,
+          cancelToken: cancelToken,
+        );
+        if (response.status != HttpStatus.ok ||
+            !response.body.trimLeft().startsWith('#EXTM3U') ||
+            isAdPlaylist(response.body)) {
+          return null;
         }
+        final variants = parseMasterVariants(
+          response.body,
+          candidate.proxyUrl!,
+        );
+        if (variants.isEmpty) return response.body;
+        final match = pickMatchingVariant(variants, target);
+        if (match == null) return null;
+        final media = await _fetch(
+          match.uri,
+          session.headers,
+          cancelToken: cancelToken,
+        );
+        return media.status == HttpStatus.ok &&
+                media.body.trimLeft().startsWith('#EXTM3U') &&
+                !isAdPlaylist(media.body)
+            ? media.body
+            : null;
+      }
 
-        final match = requireSameResolution
-            ? pickSameResolutionVariant(backup.variants, target)
-            : pickMatchingVariant(backup.variants, target);
-        if (match == null) continue;
-
-        final media = await _fetch(match.uri, session.headers);
-        if (media.status != HttpStatus.ok) {
+      var backup = session.backups[candidate.key];
+      if (backup == null ||
+          DateTime.now().difference(backup.fetchedAt) > _backupTtl) {
+        final url = await session.backupBuilder(
+          session.login,
+          candidate,
+          cancelToken,
+        );
+        final master = await _fetch(
+          url,
+          session.headers,
+          cancelToken: cancelToken,
+        );
+        if (master.status != HttpStatus.ok) {
           session.backups.remove(candidate.key);
-          continue;
+          return null;
         }
-        if (isAdPlaylist(media.body)) continue;
+        final variants = parseMasterVariants(master.body, url);
+        if (variants.isEmpty) {
+          session.backups.remove(candidate.key);
+          return null;
+        }
+        backup = _BackupMaster(variants);
+        session.backups[candidate.key] = backup;
+      }
 
-        session.workingKey = candidate.key;
-        return media.body;
-      } catch (_) {
-        // One failed player type must not prevent trying the remaining types.
+      final match = pickMatchingVariant(backup.variants, target);
+      if (match == null) return null;
+      final media = await _fetch(
+        match.uri,
+        session.headers,
+        cancelToken: cancelToken,
+      );
+      if (media.status != HttpStatus.ok ||
+          !media.body.trimLeft().startsWith('#EXTM3U') ||
+          isAdPlaylist(media.body)) {
         session.backups.remove(candidate.key);
+        return null;
+      }
+      return media.body;
+    } on DioException catch (error, stackTrace) {
+      if (!CancelToken.isCancel(error)) {
+        developer.log(
+          'Classic Swap candidate failed: ${candidate.key}',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      session.backups.remove(candidate.key);
+      return null;
+    } on SocketException catch (error, stackTrace) {
+      developer.log(
+        'Classic Swap candidate failed: ${candidate.key}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      session.backups.remove(candidate.key);
+      return null;
+    } on HttpException catch (error, stackTrace) {
+      developer.log(
+        'Classic Swap candidate failed: ${candidate.key}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      session.backups.remove(candidate.key);
+      return null;
+    } on TimeoutException catch (error, stackTrace) {
+      developer.log(
+        'Classic Swap candidate timed out: ${candidate.key}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      session.backups.remove(candidate.key);
+      return null;
+    } on Exception catch (error, stackTrace) {
+      developer.log(
+        'Classic Swap candidate failed: ${candidate.key}',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      session.backups.remove(candidate.key);
+      return null;
+    } finally {
+      if (identical(session.backupTokens[candidate.key], cancelToken)) {
+        session.backupTokens.remove(candidate.key);
       }
     }
-    return null;
   }
 
-  Future<_Fetched> _fetch(String url, Map<String, String> headers) async {
+  Future<_Fetched> _fetch(
+    String url,
+    Map<String, String> headers, {
+    CancelToken? cancelToken,
+  }) async {
     final req = await _client.getUrl(Uri.parse(url)).timeout(_timeout);
+    if (cancelToken?.isCancelled == true) {
+      await req.abort();
+      return const _Fetched(HttpStatus.requestTimeout, '');
+    }
+    if (cancelToken != null) {
+      unawaited(
+        cancelToken.whenCancel.then<void>((_) async {
+          await req.abort();
+        }),
+      );
+    }
     for (final entry in headers.entries) {
       req.headers.set(entry.key, entry.value);
     }
@@ -421,5 +525,55 @@ class AdBlockProxy {
     response.headers.set('Cache-Control', 'no-cache');
     response.write(body);
     await response.close();
+  }
+
+  void _startVodMasterUpgrade(_Session session) {
+    final builder = session.vodMasterBuilder;
+    if (builder == null ||
+        !vodMode ||
+        session.vodMasterFuture != null ||
+        session.vodUpgradeAttempts >= 4) {
+      return;
+    }
+    session.vodUpgradeAttempts++;
+    final future = builder();
+    session.vodMasterFuture = future;
+    unawaited(
+      future.then<void>(
+        (master) {
+          if (!_sessions.values.contains(session)) return;
+          if (master == null) {
+            _scheduleVodMasterUpgrade(session);
+            return;
+          }
+          session.vodMaster = master;
+          session.vodVariants = parseMasterVariants(master, session.usherUrl);
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          developer.log(
+            'Live VOD upgrade lookup failed.',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          _scheduleVodMasterUpgrade(session);
+        },
+      ),
+    );
+  }
+
+  void _scheduleVodMasterUpgrade(_Session session) {
+    if (!vodMode ||
+        !_sessions.values.contains(session) ||
+        session.vodUpgradeAttempts >= 4) {
+      return;
+    }
+    session.vodRetryTimer?.cancel();
+    session.vodRetryTimer = Timer(
+      const Duration(seconds: 15),
+      () {
+        session.vodMasterFuture = null;
+        _startVodMasterUpgrade(session);
+      },
+    );
   }
 }

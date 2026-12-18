@@ -7,7 +7,7 @@ void main() {
       final store = SettingsStore.fromJson({});
 
       expect(store.themeType, ThemeType.system);
-      expect(store.accentColor, 0xff9146ff);
+      expect(store.accentColor, 0xff4a77c2);
       expect(store.showThumbnails, isTrue);
       expect(store.largeStreamCard, isFalse);
       expect(store.launchUrlExternal, isFalse);
@@ -55,6 +55,12 @@ void main() {
       expect(store.fullScreen, isFalse);
       expect(store.fullScreenChatOverlay, isFalse);
       expect(store.pinnedChannelIds, isEmpty);
+    });
+
+    test('null accent color uses the current default', () {
+      final store = SettingsStore.fromJson({'accentColor': null});
+
+      expect(store.accentColor, 0xff4a77c2);
     });
 
     test('roundtrip serialization preserves non-default values', () {
@@ -144,7 +150,7 @@ void main() {
       store.resetGeneralSettings();
 
       expect(store.themeType, ThemeType.system);
-      expect(store.accentColor, 0xff9146ff);
+      expect(store.accentColor, 0xff4a77c2);
       expect(store.showThumbnails, isTrue);
       expect(store.largeStreamCard, isFalse);
       expect(store.launchUrlExternal, isFalse);
