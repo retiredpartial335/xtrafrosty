@@ -25,20 +25,22 @@ void main() {
 
     test('sends anonymous requests without an OAuth header', () async {
       adapter.onPost(endpoint, (server) {
-        expect(server.requestOptions.data, body);
-        expect(
-          server.requestOptions.headers['Client-ID'],
-          twitchGqlClientId,
-        );
-        expect(
-          server.requestOptions.headers['User-Agent'],
-          TwitchGqlApi.playbackUserAgent,
-        );
-        expect(
-          server.requestOptions.headers.containsKey('Authorization'),
-          isFalse,
-        );
-        server.reply(200, {'data': {'__typename': 'Query'}});
+        server.replyCallback(200, (requestOptions) {
+          expect(requestOptions.data, body);
+          expect(
+            requestOptions.headers['Client-ID'],
+            twitchGqlClientId,
+          );
+          expect(
+            requestOptions.headers['User-Agent'],
+            TwitchGqlApi.playbackUserAgent,
+          );
+          expect(
+            requestOptions.headers.containsKey('Authorization'),
+            isFalse,
+          );
+          return {'data': {'__typename': 'Query'}};
+        });
       });
 
       final response = await api.executeQuery(body: body);
@@ -48,11 +50,13 @@ void main() {
 
     test('adds the web OAuth header only when a token is supplied', () async {
       adapter.onPost(endpoint, (server) {
-        expect(
-          server.requestOptions.headers['Authorization'],
-          'OAuth web-session-token',
-        );
-        server.reply(200, {'data': {'__typename': 'Query'}});
+        server.replyCallback(200, (requestOptions) {
+          expect(
+            requestOptions.headers['Authorization'],
+            'OAuth web-session-token',
+          );
+          return {'data': {'__typename': 'Query'}};
+        });
       });
 
       await api.executeQuery(body: body, authToken: 'web-session-token');
@@ -60,11 +64,13 @@ void main() {
 
     test('does not add an empty OAuth token', () async {
       adapter.onPost(endpoint, (server) {
-        expect(
-          server.requestOptions.headers.containsKey('Authorization'),
-          isFalse,
-        );
-        server.reply(200, {'data': {'__typename': 'Query'}});
+        server.replyCallback(200, (requestOptions) {
+          expect(
+            requestOptions.headers.containsKey('Authorization'),
+            isFalse,
+          );
+          return {'data': {'__typename': 'Query'}};
+        });
       });
 
       await api.executeQuery(body: body, authToken: '');
@@ -75,17 +81,22 @@ void main() {
     adapter.onPost(
       'https://gql.twitch.tv/gql',
       (server) {
-        expect(server.requestOptions.headers['Client-ID'], twitchGqlClientId);
-        expect(server.requestOptions.headers.containsKey('Authorization'), isFalse);
-        server.reply(200, {
-          'data': {
-            'user': {
-              'stream': {
-                'id': '123456789',
-                'createdAt': '2026-12-18T10:00:00Z',
+        server.replyCallback(200, (requestOptions) {
+          expect(requestOptions.headers['Client-ID'], twitchGqlClientId);
+          expect(
+            requestOptions.headers.containsKey('Authorization'),
+            isFalse,
+          );
+          return {
+            'data': {
+              'user': {
+                'stream': {
+                  'id': '123456789',
+                  'createdAt': '2026-12-18T10:00:00Z',
+                },
               },
             },
-          },
+          };
         });
       },
     );

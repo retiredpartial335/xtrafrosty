@@ -219,11 +219,13 @@ void main() {
       dioAdapter.onGet(
         'https://id.twitch.tv/oauth2/validate',
         (server) {
-          expect(
-            server.requestOptions.headers['Authorization'],
-            'OAuth valid_token',
-          );
-          server.reply(200, twitchValidateTokenResponse);
+          server.replyCallback(200, (requestOptions) {
+            expect(
+              requestOptions.headers['Authorization'],
+              'OAuth valid_token',
+            );
+            return twitchValidateTokenResponse;
+          });
         },
       );
 
@@ -263,16 +265,20 @@ void main() {
       dioAdapter.onPost(
         'https://id.twitch.tv/oauth2/device',
         (server) {
-          expect(server.requestOptions.headers['Content-Type'],
-              'application/x-www-form-urlencoded');
-          expect(server.requestOptions.data, contains('client_id='));
-          expect(server.requestOptions.data, contains('scopes=user'));
-          server.reply(200, {
-            'device_code': 'device-code',
-            'user_code': 'ABCD-EFGH',
-            'verification_uri': 'https://www.twitch.tv/activate',
-            'expires_in': 900,
-            'interval': 5,
+          server.replyCallback(200, (requestOptions) {
+            expect(
+              requestOptions.headers['Content-Type'],
+              'application/x-www-form-urlencoded',
+            );
+            expect(requestOptions.data, contains('client_id='));
+            expect(requestOptions.data, contains('scopes=user'));
+            return {
+              'device_code': 'device-code',
+              'user_code': 'ABCD-EFGH',
+              'verification_uri': 'https://www.twitch.tv/activate',
+              'expires_in': 900,
+              'interval': 5,
+            };
           });
         },
       );
@@ -307,13 +313,18 @@ void main() {
       dioAdapter.onPost(
         'https://id.twitch.tv/oauth2/token',
         (server) {
-          expect(server.requestOptions.data, contains('client_id=paired-id'));
-          expect(server.requestOptions.data, contains('refresh_token=old'));
-          expect(server.requestOptions.data, contains('grant_type=refresh_token'));
-          server.reply(200, {
-            'access_token': 'new-access-token',
-            'refresh_token': 'new-refresh-token',
-            'expires_in': 14400,
+          server.replyCallback(200, (requestOptions) {
+            expect(requestOptions.data, contains('client_id=paired-id'));
+            expect(requestOptions.data, contains('refresh_token=old'));
+            expect(
+              requestOptions.data,
+              contains('grant_type=refresh_token'),
+            );
+            return {
+              'access_token': 'new-access-token',
+              'refresh_token': 'new-refresh-token',
+              'expires_in': 14400,
+            };
           });
         },
       );
