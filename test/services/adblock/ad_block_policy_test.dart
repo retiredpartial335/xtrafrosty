@@ -171,7 +171,8 @@ void main() {
     final result = await probeBackupCandidates<String>(
       const [first, slow, fast],
       (candidate) {
-        if (candidate == first || candidate == slow) {
+        if (candidate == first) return Future<String?>.value(null);
+        if (candidate == slow) {
           return Completer<String?>().future;
         }
         return Future<String?>.value('clean');
