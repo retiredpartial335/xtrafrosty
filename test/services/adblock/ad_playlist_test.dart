@@ -14,7 +14,7 @@ void main() {
     expect(isAdPlaylist('#EXT-X-DATERANGE:ID="stitched-ad-1",CLASS="twitch-stitched-ad"'), isTrue);
     expect(isAdPlaylist('#EXTINF:2.000,live\nhttps://x/seg.ts'), isFalse);
     expect(isAdPlaylist('#EXT-X-CUE-OUT:30.0'), isTrue);
-    expect(isAdPlaylist('#EXT-X-TWITCH-AD:1'), isTrue);
+    expect(isAdPlaylist('#EXT-X-TV-TWITCH-AD:1'), isTrue);
   });
 
   test('parses and rewrites master variants', () {
