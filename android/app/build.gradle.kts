@@ -3,9 +3,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
-    id("com.google.firebase.firebase-perf")
-    id("com.google.firebase.crashlytics")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -47,7 +44,7 @@ android {
         release {
             // Use the real upload key when key.properties is present (release
             // workflows create it from secrets). Allow debug signing only when a CI
-            // compile-only check explicitly opts in via ALLOW_DEBUG_SIGNED_RELEASE;
+            // development build explicitly opts in via ALLOW_DEBUG_SIGNED_RELEASE;
             // otherwise fail loudly so a real release can never be silently
             // debug-signed if the keystore step is ever missing.
             signingConfig = when {

@@ -1,14 +1,14 @@
-# Builds an installable APK of this fork. Run it from the Actions tab
-# ("Build APK" -> "Run workflow"), then download the APK from the run's artifacts.
+# Builds an installable APK on pushes to main or when run manually.
 name: Build APK
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 jobs:
   android:
     runs-on: ubuntu-latest
     env:
-      CLIENT_ID: ${{ secrets.CLIENT_ID }}
-      SECRET: ${{ secrets.SECRET }}
       UPLOAD_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE }}
       STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -42,7 +42,7 @@ jobs:
       - name: Build APK
         env:
           ALLOW_DEBUG_SIGNED_RELEASE: '1'
-        run: flutter build apk --release --dart-define CLIENT_ID=$CLIENT_ID --dart-define SECRET=$SECRET
+        run: flutter build apk --release
 
       - uses: actions/upload-artifact@v4
         with:
