@@ -40,6 +40,12 @@ New or changed logic (stores, API clients, parsing, utils) ships with tests; ext
 - Helix OAuth (`Bearer`) and the Twitch web GQL cookie are different tokens. Native playback uses the cookie; don't send the Helix token to GQL/Usher.
 - `syncedChatDelay` is runtime-only (`includeFromJson/toJson: false`). Don't persist it with the other settings.
 - Don't remove the `ALLOW_DEBUG_SIGNED_RELEASE` branch in `android/app/build.gradle.kts`. Real releases must still fail if `key.properties` is missing.
+- Never commit client secrets, OAuth tokens, web-session cookies, or user credentials. Build-time injection does not make a distributed secret confidential.
+
+## Before finishing
+
+- Run `flutter analyze` and `flutter test` after code changes. If either cannot run or fails, report the gap and its reason; do not claim the change is fully verified.
+- Keep user tokens and other credentials out of docs, logs, screenshots, and test fixtures.
 
 ## Releases
 
