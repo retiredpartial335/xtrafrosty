@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="104" viewBox="0 0 420 104" role="img" aria-labelledby="title">
+  <title id="title">xtrafrosty</title>
+  <defs>
+    <linearGradient id="ice" x1="8" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#9146FF"/><stop offset="1" stop-color="#BFEAFF"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#ice)" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+    <path d="M48 13v78M13 52h70M23 27l50 50M73 27 23 77"/>
+    <path d="m48 13-8 9m8-9 8 9M48 91l-8-9m8 9 8-9M13 52l9-8m-9 8 9 8m61-8-9-8m9 8-9 8M23 27l12 2m-12-2 2 12m48-12-12 2m12-2-2 12M23 77l12-2m-12 2 2-12m48 12-12-2m12 2-2-12"/>
+  </g>
+  <text x="112" y="69" fill="#211B2C" font-family="Inter,Arial,sans-serif" font-size="52" font-weight="700" letter-spacing="-2">xtrafrosty</text>
+</svg>

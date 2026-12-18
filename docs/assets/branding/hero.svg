@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">xtrafrosty</title>
+  <desc id="desc">Frost gathers into the xtrafrosty wordmark under a slow, icy shimmer.</desc>
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#27213B"/><stop offset="1" stop-color="#090A12"/></radialGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9146FF"/><stop offset="1" stop-color="#BFEAFF"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#F8F8F8" stop-opacity=".12"/><stop offset=".48" stop-color="#BFEAFF"/><stop offset=".56" stop-color="#F8F8F8"/><stop offset=".7" stop-color="#9146FF"/><stop offset="1" stop-color="#F8F8F8" stop-opacity=".12"/><animateTransform attributeName="gradientTransform" type="translate" values="-1200 0;1200 0" dur="8s" begin="2.4s" repeatCount="indefinite"/></linearGradient>
+    <mask id="form"><rect x="250" y="95" width="0" height="130" fill="white"><animate attributeName="width" from="0" to="790" dur="2.2s" fill="freeze"/></rect></mask>
+    <style>
+      .flake{animation:drift 2.4s cubic-bezier(.2,.8,.2,1) both}
+      @keyframes drift{from{opacity:0;transform:translate(0,30px) scale(.5)}to{opacity:.9;transform:translate(0,0) scale(1)}}
+      @media(prefers-reduced-motion:reduce){.flake{animation:none}}
+    </style>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="600" cy="180" r="142" fill="#9146FF" opacity=".08"/>
+  <g class="flake" fill="none" stroke="url(#ice)" stroke-linecap="round" stroke-width="3" opacity="0">
+    <path d="M158 99v74m-33-37h66m-56-23 46 46m0-46-46 46"/>
+    <path d="M1027 65v44m-22-22h44m-38-16 32 32m0-32-32 32"/>
+    <path d="M1030 258v38m-19-19h38m-33-14 28 28m0-28-28 28"/>
+  </g>
+  <g fill="url(#ice)" opacity=".8">
+    <circle cx="230" cy="110" r="3"/><circle cx="950" cy="115" r="2"/><circle cx="302" cy="260" r="2"/><circle cx="890" cy="255" r="3"/>
+  </g>
+  <text x="600" y="217" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="104" font-weight="800" letter-spacing="-6" fill="#F8F8F8" opacity=".8">xtrafrosty</text>
+  <text x="600" y="217" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="104" font-weight="800" letter-spacing="-6" fill="url(#shine)" mask="url(#form)">xtrafrosty</text>
+  <path d="M262 246h676" stroke="url(#ice)" stroke-width="2" opacity=".28"/>
+</svg>

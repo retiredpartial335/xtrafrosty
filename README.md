@@ -1,41 +1,16 @@
-# xtrafrosty
-
-A rebranded, unofficial Twitch client for Android. Browse freely, sign in when you want, and keep the chat and stream experience comfortable.
+<p align="center">
+  <img src="./docs/assets/branding/hero.svg" alt="xtrafrosty — Streams, chats, and emotes, your way." width="100%" />
+</p>
+<h1 align="center">xtrafrosty</h1>
+<p align="center">Streams, chats, and emotes—your way.</p>
+<p align="center">
+  <a href="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/retiredpartial335/xtrafrosty/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/retiredpartial335/xtrafrosty" /></a>
+  <a href="https://github.com/retiredpartial335/xtrafrosty/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/retiredpartial335/xtrafrosty" /></a>
+  <a href="https://github.com/retiredpartial335/xtrafrosty/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/retiredpartial335/xtrafrosty" /></a>
+</p>
 
 ![xtrafrosty app showcase](./assets/xtrafrosty-showcase.gif)
-
-<p>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml">
-    <img
-      alt="Badge showing the CI status."
-      src="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml/badge.svg"
-    />
-  </a>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/issues">
-    <img
-      alt="Badge showing the number of open issues."
-      src="https://img.shields.io/github/issues/tommyxchow/frosty"
-    />
-  </a>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/commits">
-    <img
-      alt="Badge showing the date of the last commit."
-      src="https://img.shields.io/github/last-commit/tommyxchow/frosty"
-    />
-  </a>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/blob/main/LICENSE">
-    <img
-      alt="Badge showing the current license of the repo."
-      src="https://img.shields.io/github/license/tommyxchow/frosty"
-    />
-  </a>
-  <a href="https://github.com/retiredpartial335/xtrafrosty/releases/latest">
-    <img
-      alt="Badge showing the version of the latest release."
-      src="https://img.shields.io/github/v/release/tommyxchow/frosty"
-    />
-  </a>
-</p>
 
 ## Download
 
