@@ -4,7 +4,7 @@ A concise guide to the visual identity and voice used across xtrafrosty material
 
 ## Styling
 - Cool, calm, high-contrast surfaces with a small flash of ice-bright color.
-- Tagline: **Streams, chats, and emotes—your way.**
+- Tagline: **a cleaner twitch client for android**
 
 ## Palette
 - Frost violet: `#9146FF` — current default app accent.

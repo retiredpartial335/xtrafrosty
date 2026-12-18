@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="./docs/assets/branding/hero.svg" alt="xtrafrosty animated brand mark" width="100%" />
+  <img src="./docs/assets/branding/hero.svg" alt="xtrafrosty — a cleaner twitch client for android" width="100%" />
 </p>
-<h1 align="center">xtrafrosty</h1>
-<p align="center">Streams, chats, and emotes—your way.</p>
 <p align="center">
   <a href="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/retiredpartial335/xtrafrosty/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/retiredpartial335/xtrafrosty/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/retiredpartial335/xtrafrosty" /></a>
@@ -10,7 +8,9 @@
   <a href="https://github.com/retiredpartial335/xtrafrosty/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/retiredpartial335/xtrafrosty" /></a>
 </p>
 
-![xtrafrosty app showcase](./assets/xtrafrosty-showcase.gif)
+<p align="center">
+  <img src="./assets/xtrafrosty-showcase.gif" alt="xtrafrosty Android app showcase" width="100%" />
+</p>
 
 ## Download
 
