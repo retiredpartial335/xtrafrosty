@@ -269,7 +269,7 @@ class StreamsAdapter(
                         val count = item.viewerCount ?: 0
                         val formatted = TwitchApiHelper.formatCount(count, context.prefs().getBoolean(C.UI_TRUNCATE_VIEW_COUNT, true))
                         viewers.text = if (!isTv) {
-                            formatted
+                            context.resources.getQuantityString(R.plurals.viewers, count, java.text.NumberFormat.getInstance().format(count))
                         } else {
                             context.resources.getQuantityString(R.plurals.viewers, count, formatted)
                         }
@@ -392,9 +392,20 @@ class StreamsAdapter(
                             title = title,
                             username = username,
                             gameName = gameName,
-                            primaryBadges = listOf(viewers),
+                            primaryBadges = emptyList(),
                             secondaryBadges = listOf(mobileLiveBadge, uptime, languageBadge),
                         )
+                        (root.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                            lp.setMargins(0, 0, 0, 0)
+                            root.layoutParams = lp
+                        }
+                        val avatarSize = (20 * context.resources.displayMetrics.density).toInt()
+                        (userImage.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                            lp.width = avatarSize
+                            lp.height = avatarSize
+                            lp.marginStart = 0
+                            userImage.layoutParams = lp
+                        }
                     }
                 } else {
                     tvPlayingBadge?.visibility = View.GONE

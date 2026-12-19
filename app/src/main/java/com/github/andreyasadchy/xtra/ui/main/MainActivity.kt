@@ -88,6 +88,7 @@ import com.github.andreyasadchy.xtra.ui.game.GamePagerFragmentDirections
 import com.github.andreyasadchy.xtra.ui.games.GamesFragmentDirections
 import com.github.andreyasadchy.xtra.ui.login.LoginActivity
 import com.github.andreyasadchy.xtra.ui.main.MainViewModel.Companion.MainViewModelFactory
+import com.github.andreyasadchy.xtra.ui.mobile.MobileNavAnimation
 import com.github.andreyasadchy.xtra.ui.player.BasePlaybackService
 import com.github.andreyasadchy.xtra.ui.player.ExoPlayerFragment
 import com.github.andreyasadchy.xtra.ui.player.MediaPlayerFragment
@@ -4859,6 +4860,9 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             setOnItemSelectedListener {
+                if (!isTv) {
+                    MobileNavAnimation.animateSelectedItem(binding.navBar, it.itemId)
+                }
                 when (it.itemId) {
                     R.id.tvNavAccount -> {
                         onAccountClicked()

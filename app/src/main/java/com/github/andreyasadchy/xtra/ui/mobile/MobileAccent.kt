@@ -28,7 +28,7 @@ object MobileAccent {
 
     private val COLORS = linkedMapOf(
         "violet" to 0xFF9147FF.toInt(),
-        "blue" to 0xFF3B82F6.toInt(),
+        "blue" to 0xFF4A77C2.toInt(),
         "cyan" to 0xFF06B6D4.toInt(),
         "green" to 0xFF22C55E.toInt(),
         "orange" to 0xFFF97316.toInt(),
@@ -46,7 +46,7 @@ object MobileAccent {
 
     fun color(context: Context): Int? {
         if (TvUi.isTv(context)) return null
-        val key = context.prefs().getString(C.MOBILE_ACCENT_COLOR, "violet") ?: "violet"
+        val key = context.prefs().getString(C.MOBILE_ACCENT_COLOR, "blue") ?: "blue"
         return COLORS[key]
     }
 
@@ -113,9 +113,7 @@ object MobileAccent {
         val csl = ColorStateList(states, colors)
         navView.itemIconTintList = csl
         navView.itemTextColor = csl
-        navView.itemActiveIndicatorColor = ColorStateList.valueOf(
-            ColorUtils.setAlphaComponent(accent, if (isLightTheme(context)) 46 else 56),
-        )
+        navView.itemActiveIndicatorColor = ColorStateList.valueOf(Color.TRANSPARENT)
     }
 
     /** Tints a mobile TabLayout indicator and selected tab text (strictly no-op on TV). */
@@ -144,7 +142,7 @@ object MobileAccent {
     fun applyScreenAmbient(view: View) {
         val context = view.context
         if (TvUi.isTv(context)) return
-        val baseBg = MaterialColors.getColor(context, android.R.attr.colorBackground, 0xFF121212.toInt())
+        val baseBg = if (isLightTheme(context)) 0xFFF8F8F8.toInt() else 0xFF000000.toInt()
         view.background = ColorDrawable(baseBg)
     }
 

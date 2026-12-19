@@ -1,180 +1,167 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="?attr/cardStyle"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/thumbnail"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:shapeAppearanceOverlay="@style/FrostyThumbnailShape"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintDimensionRatio="H,16:9"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.34"
+        tools:src="@tools:sample/backgrounds/scenic"
+        tools:visibility="visible" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/topLayout"
+    <View
+        android:id="@+id/thumbnailBottomScrim"
+        android:layout_width="0dp"
+        android:layout_height="28dp"
+        android:background="@drawable/mobile_thumbnail_bottom_scrim"
+        app:layout_constraintBottom_toBottomOf="@id/thumbnail"
+        app:layout_constraintEnd_toEndOf="@id/thumbnail"
+        app:layout_constraintStart_toStartOf="@id/thumbnail" />
+
+    <TextView
+        android:id="@+id/mobileLiveBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/mobile_live_badge_bg"
+        android:drawablePadding="4dp"
+        android:gravity="center_vertical"
+        android:paddingStart="7dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="7dp"
+        android:paddingBottom="2dp"
+        android:text="@string/tv_live_badge"
+        android:textColor="@android:color/white"
+        android:textSize="10.5sp"
+        android:textStyle="bold"
+        app:drawableStartCompat="@drawable/ic_live_dot_small"
+        app:layout_constraintStart_toStartOf="@id/thumbnail"
+        app:layout_constraintTop_toTopOf="@id/thumbnail" />
+
+    <com.github.andreyasadchy.xtra.ui.view.TextWithShadow
+        android:id="@+id/uptime"
+        style="@style/ThumbnailItem"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/thumbnail"
+        app:layout_constraintEnd_toEndOf="@id/thumbnail"
+        tools:text="1 h 21"
+        tools:visibility="visible" />
+
+    <com.github.andreyasadchy.xtra.ui.view.TextWithShadow
+        android:id="@+id/languageBadge"
+        style="@style/ThumbnailItem"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/thumbnail"
+        app:layout_constraintTop_toTopOf="@id/thumbnail"
+        tools:text="FR"
+        tools:visibility="visible" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/thumbnail"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:id="@+id/thumbnail"
-                style="@style/Thumbnail"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:src="@tools:sample/backgrounds/scenic"
-                tools:visibility="visible" />
-
-            <View
-                android:id="@+id/thumbnailBottomScrim"
-                android:layout_width="0dp"
-                android:layout_height="28dp"
-                android:background="@drawable/mobile_thumbnail_bottom_scrim"
-                app:layout_constraintBottom_toBottomOf="@id/thumbnail"
-                app:layout_constraintEnd_toEndOf="@id/thumbnail"
-                app:layout_constraintStart_toStartOf="@id/thumbnail" />
-
-            <TextView
-                android:id="@+id/mobileLiveBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/mobile_live_badge_bg"
-                android:drawablePadding="4dp"
-                android:gravity="center_vertical"
-                android:paddingStart="7dp"
-                android:paddingTop="2dp"
-                android:paddingEnd="7dp"
-                android:paddingBottom="2dp"
-                android:text="@string/tv_live_badge"
-                android:textColor="@android:color/white"
-                android:textSize="10.5sp"
-                android:textStyle="bold"
-                app:drawableStartCompat="@drawable/ic_live_dot_small"
-                app:layout_constraintStart_toStartOf="@id/thumbnail"
-                app:layout_constraintTop_toTopOf="@id/thumbnail" />
-
-            <com.github.andreyasadchy.xtra.ui.view.TextWithShadow
-                android:id="@+id/viewers"
-                style="@style/ThumbnailItem"
-                android:layout_marginStart="8dp"
-                android:layout_marginBottom="8dp"
-                android:drawablePadding="4dp"
-                android:gravity="center_vertical"
-                android:visibility="gone"
-                app:drawableStartCompat="@drawable/ic_eye_badge_small"
-                app:drawableTint="@android:color/white"
-                app:layout_constraintBottom_toBottomOf="@+id/thumbnail"
-                app:layout_constraintStart_toStartOf="parent"
-                tools:text="13.3K"
-                tools:visibility="visible" />
-
-            <com.github.andreyasadchy.xtra.ui.view.TextWithShadow
-                android:id="@+id/uptime"
-                style="@style/ThumbnailItem"
-                android:layout_marginEnd="8dp"
-                android:layout_marginBottom="8dp"
-                android:gravity="center_vertical"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="@+id/thumbnail"
-                app:layout_constraintEnd_toEndOf="parent"
-                tools:text="1 h 21"
-                tools:visibility="visible" />
-
-            <com.github.andreyasadchy.xtra.ui.view.TextWithShadow
-                android:id="@+id/languageBadge"
-                style="@style/ThumbnailItem"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="8dp"
-                android:gravity="center_vertical"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="@+id/thumbnail"
-                app:layout_constraintTop_toTopOf="@+id/thumbnail"
-                tools:text="FR"
-                tools:visibility="visible" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/userImage"
-                style="@style/UserPicture"
-                android:layout_marginStart="12dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/thumbnail"
-                app:layout_constraintVertical_bias="0.0"
                 tools:src="@tools:sample/backgrounds/scenic"
                 tools:visibility="visible" />
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/username"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="12dp"
-                android:layout_marginBottom="12dp"
-                android:orientation="vertical"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/userImage"
-                app:layout_constraintTop_toBottomOf="@id/thumbnail">
+                android:layout_marginStart="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="@sample/streams.json/streams/channel/name"
+                tools:visibility="visible" />
+        </LinearLayout>
 
-                <TextView
-                    android:id="@+id/title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textStyle="bold"
-                    android:visibility="gone"
-                    tools:text="@sample/streams.json/streams/channel/status"
-                    tools:visibility="visible" />
-
-                <TextView
-                    android:id="@+id/username"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:visibility="gone"
-                    tools:text="@sample/streams.json/streams/channel/name"
-                    tools:visibility="visible" />
-
-                <TextView
-                    android:id="@+id/gameName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:paddingBottom="2dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:visibility="gone"
-                    tools:text="@sample/games.json/top/game/name"
-                    tools:visibility="visible" />
-            </LinearLayout>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/tagsLayout"
+        <TextView
+            android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="7dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="7dp"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="14sp"
             android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/topLayout" />
+            tools:text="@sample/streams.json/streams/channel/status"
+            tools:visibility="visible" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</com.google.android.material.card.MaterialCardView>
+        <TextView
+            android:id="@+id/gameName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp"
+            android:visibility="gone"
+            tools:text="@sample/games.json/top/game/name"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/viewers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp"
+            android:visibility="gone"
+            tools:text="67,053 viewers"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/tagsLayout"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

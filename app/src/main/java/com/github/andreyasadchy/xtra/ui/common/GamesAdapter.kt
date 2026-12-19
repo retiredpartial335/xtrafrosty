@@ -136,7 +136,9 @@ class GamesAdapter(
                     } else {
                         gameName.visibility = View.GONE
                     }
-                    if (item.viewerCount != null) {
+                    if (!isTv && item.viewerCount != null) {
+                        viewers.visibility = View.GONE
+                    } else if (item.viewerCount != null) {
                         viewers.visibility = View.VISIBLE
                         val count = item.viewerCount ?: 0
                         viewers.text = if (gameBackground != null || !isTv) {
@@ -152,7 +154,9 @@ class GamesAdapter(
                     } else {
                         viewers.visibility = View.GONE
                     }
-                    if (item.broadcasterCount != null && context.prefs().getBoolean(C.UI_BROADCASTERS_COUNT, true)) {
+                    if (!isTv) {
+                        broadcastersCount.visibility = View.GONE
+                    } else if (item.broadcasterCount != null && context.prefs().getBoolean(C.UI_BROADCASTERS_COUNT, true)) {
                         broadcastersCount.visibility = View.VISIBLE
                         val count = item.broadcasterCount ?: 0
                         val baseText = context.resources.getQuantityString(
@@ -175,7 +179,7 @@ class GamesAdapter(
                         maxOf(3, context.prefs().getString(C.LANDSCAPE_COLUMN_COUNT, "2")?.toIntOrNull() ?: 2)
                     }
                     val maxTags = if (mobileCols >= 3) 0 else 2
-                    if (!isTv && maxTags > 0 && !item.tags.isNullOrEmpty() && context.prefs().getBoolean(C.UI_TAGS, true)) {
+                    if (isTv && maxTags > 0 && !item.tags.isNullOrEmpty() && context.prefs().getBoolean(C.UI_TAGS, true)) {
                         tagsLayout.removeAllViews()
                         tagsLayout.visibility = View.VISIBLE
                         val density = context.resources.displayMetrics.density

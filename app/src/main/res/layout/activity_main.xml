@@ -32,18 +32,14 @@
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
-        <com.google.android.material.divider.MaterialDivider
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:alpha="0.35" />
-
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/navBar"
             tools:viewBindingType="com.google.android.material.navigation.NavigationBarView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="?attr/bottomNavigationHeight"
-            app:labelVisibilityMode="labeled" />
+            android:background="@android:color/transparent"
+            app:labelVisibilityMode="unlabeled" />
     </LinearLayout>
 
     <FrameLayout

@@ -60,15 +60,7 @@ object MobileUi {
 
         val existing = toolbar.findViewWithTag<View>(BRAND_TAG)
         if (existing != null) {
-            val subtitleView = existing.findViewWithTag<TextView>("mobile_brand_subtitle")
-            if (subtitleView != null) {
-                if (!subtitle.isNullOrBlank()) {
-                    subtitleView.text = subtitle
-                    subtitleView.visibility = View.VISIBLE
-                } else {
-                    subtitleView.visibility = View.GONE
-                }
-            }
+            existing.findViewWithTag<TextView>("mobile_brand_title")?.text = subtitle.orEmpty()
             return
         }
 
@@ -78,12 +70,6 @@ object MobileUi {
             com.google.android.material.R.attr.colorOnSurface,
             0xFFFFFFFF.toInt(),
         )
-        val secondary = MaterialColors.getColor(
-            context,
-            com.google.android.material.R.attr.colorOnSurfaceVariant,
-            0xB3FFFFFF.toInt(),
-        )
-
         val actionBarHeight = toolbar.minimumHeight.takeIf { it > 0 } ?: run {
             val tv = android.util.TypedValue()
             if (context.theme.resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
@@ -105,30 +91,15 @@ object MobileUi {
             }
         }
 
-        val iconSize = (28 * density).toInt()
-        val iconRadius = 7f * density
-        val iconView = ImageView(context).apply {
-            setImageResource(R.mipmap.ic_launcher)
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            layoutParams = LinearLayout.LayoutParams(iconSize, iconSize).apply {
-                marginEnd = (10 * density).toInt()
-            }
-            outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, iconRadius)
-                }
-            }
-            clipToOutline = true
-        }
-
         val textColumn = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
         val brandTitle = TextView(context).apply {
-            text = context.getString(R.string.app_name)
-            textSize = 18f
+            tag = "mobile_brand_title"
+            text = subtitle.orEmpty()
+            textSize = 24f
             setTypeface(null, Typeface.BOLD)
             setTextColor(onSurface)
             maxLines = 1
@@ -136,25 +107,15 @@ object MobileUi {
         }
         textColumn.addView(brandTitle)
 
-        val subtitleView = TextView(context).apply {
-            tag = "mobile_brand_subtitle"
-            text = subtitle.orEmpty()
-            textSize = 11.5f
-            setTextColor(secondary)
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            maxWidth = (170 * density).toInt()
-            visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
-        }
-        textColumn.addView(subtitleView)
-
-        container.addView(iconView)
         container.addView(textColumn)
 
         if (toolbar.navigationIcon != null) {
             toolbar.contentInsetStartWithNavigation = 0
         }
         toolbar.title = null
+        toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        (toolbar.parent as? View)?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        toolbar.contentInsetStart = (16 * density).toInt()
         toolbar.addView(container)
     }
 
@@ -374,10 +335,11 @@ object MobileUi {
             val m = when (density) {
                 MobileCardDensity.ULTRA_COMPACT -> (3 * d).toInt()
                 MobileCardDensity.COMPACT -> (5 * d).toInt()
-                MobileCardDensity.FULL -> if (isMultiColFull) (6 * d).toInt() else (8 * d).toInt()
+                MobileCardDensity.FULL -> if (isMultiColFull) (6 * d).toInt() else (16 * d).toInt()
             }
-            if (lp.leftMargin != m || lp.topMargin != m) {
-                lp.setMargins(m, m, m, m)
+            val vertical = if (density == MobileCardDensity.FULL && cols == 1) (8 * d).toInt() else m
+            if (lp.leftMargin != m || lp.topMargin != vertical) {
+                lp.setMargins(m, vertical, m, vertical)
                 cardRoot.layoutParams = lp
             }
         }
@@ -451,17 +413,17 @@ object MobileUi {
                 density == MobileCardDensity.ULTRA_COMPACT -> 11.5f
                 density == MobileCardDensity.COMPACT -> 13f
                 isMultiColFull -> 14f
-                else -> 15.5f
+                else -> 14f
             }
         )
         val subSize = when {
             density == MobileCardDensity.ULTRA_COMPACT -> 10.5f
             density == MobileCardDensity.COMPACT -> 11.5f
             isMultiColFull -> 12.5f
-            else -> 13.5f
+            else -> 14f
         }
-        username?.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, subSize)
-        gameName?.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, subSize)
+        username?.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, if (density == MobileCardDensity.FULL) 16f else subSize)
+        gameName?.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, if (density == MobileCardDensity.FULL) 14f else subSize)
 
         // 5. Thumbnail badges: slimmer on compact cards; hide secondary badges only on truly narrow cards
         val badgeTextSp = when {

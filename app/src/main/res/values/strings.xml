@@ -22,6 +22,7 @@
     <string name="lang_zh_cn" translatable="false">中文（简体）</string>
     <string name="games">Categories</string>
     <string name="popular">Popular</string>
+    <string name="top">Top</string>
     <string name="following">Following</string>
     <string name="downloads">Downloads</string>
     <string name="connection_error">Error connecting to the server. Please try again.</string>
